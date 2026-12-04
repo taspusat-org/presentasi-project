@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blueprint Aturan &amp; Validasi — Estimasi Biaya (Porting Web)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    (function(){
+      var cs = getComputedStyle(document.documentElement);
+      if (!cs.getPropertyValue('--background').trim()) {
+        var vars = {
+          '--background':'#f8fafc','--content':'#f1f5f9','--card':'#ffffff',
+          '--border':'#e2e8f0','--card-border':'#e2e8f0','--foreground':'#0f172a',
+          '--muted-foreground':'#475569','--placeholder':'#94a3b8','--code-foreground':'#0f172a',
+          '--primary':'#2563eb','--primary-foreground':'#ffffff','--accent':'#0284c7',
+          '--success':'#16a34a','--warning':'#d97706','--error':'#dc2626'
+        };
+        for (var k in vars) document.documentElement.style.setProperty(k, vars[k]);
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">BLUEPRINT PORTING WEB</span>
+            <span class="px-2 py-0.5 text-xs font-medium rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">TAS_OM_002.exe • VB.NET + SQL Server</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Katalog Aturan Bisnis &amp; Validasi — Estimasi Biaya</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Acuan teknis porting aplikasi desktop <code class="text-[var(--code-foreground)]">Estimasi Biaya</code> (68 file VB) &amp; <code class="text-[var(--code-foreground)]">clsEstMarketing</code> ke aplikasi web.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Total Aturan</div>
+            <div id="stat-total" class="text-lg font-bold tabular-nums">0</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Parameter Sistem</div>
+            <div class="text-lg font-bold tabular-nums">20</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Flag User</div>
+            <div class="text-lg font-bold tabular-nums">23</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Selesai Porting</div>
+            <div id="stat-done" class="text-lg font-bold tabular-nums text-[var(--success)]">0%</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button data-tab="blueprint" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">1. Garis Besar &amp; Alur</button>
+      <button data-tab="rules" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">2. Katalog Aturan &amp; Validasi</button>
+      <button data-tab="params" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">3. Parameter &amp; Cabang</button>
+      <button data-tab="access" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">4. Hak Akses &amp; Approval</button>
+      <button data-tab="sp" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">5. Validasi Server (SP)</button>
+    </nav>
+
+    <!-- TAB 1: BLUEPRINT & ALUR -->
+    <section id="tab-blueprint" class="tab-panel space-y-5">
+      <!-- End-to-end Pipeline -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Alur Proses End-to-End Estimasi Biaya</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Klik setiap fase untuk melihat aturan kunci dan implikasi porting ke arsitektur Web API.</p>
+          </div>
+        </div>
+        <div id="flow-steps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5"></div>
+        <div id="flow-detail" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 text-xs sm:text-sm space-y-2"></div>
+      </div>
+
+      <!-- Cascading Combo Dependency + Grid Status Colors -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Cascading Combo Explorer -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-semibold">Graf Ketergantungan Field (Cascading &amp; Kalkulasi)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Klik field pemicu di Form Entri Estimasi Biaya untuk melihat kalkulasi &amp; field yang otomatis berubah.</p>
+          </div>
+          <div id="cascade-buttons" class="flex flex-wrap gap-1.5"></div>
+          <div id="cascade-detail" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 text-xs space-y-2"></div>
+        </div>
+
+        <!-- Status Warna Grid Utama -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-semibold">Kode Warna Status Grid Utama &amp; Mode Tampilan</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Aturan visual status job pada <code class="text-[var(--code-foreground)]">FrmEstimasiBiaya_Utama</code> (<code class="text-[var(--code-foreground)]">ptampilan</code> = 22 mode).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:cyan"></span>
+              <div><div class="font-semibold">App Asuransi</div><div class="text-[var(--muted-foreground)]"><code>FIsAppAsuransi=true</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:green"></span>
+              <div><div class="font-semibold">Kapal Berangkat</div><div class="text-[var(--muted-foreground)]"><code>FIsKapalBerangkat</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:red"></span>
+              <div><div class="font-semibold">Belum Isi Est</div><div class="text-[var(--muted-foreground)]"><code>FIsIsiEstimasi=False</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:blueviolet"></span>
+              <div><div class="font-semibold">Kapal Tiba</div><div class="text-[var(--muted-foreground)]"><code>FISStatusTglTiba</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:bisque"></span>
+              <div><div class="font-semibold">Kapal Sandar</div><div class="text-[var(--muted-foreground)]"><code>FISStatusTglSandar</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:gold"></span>
+              <div><div class="font-semibold">Sudah Door</div><div class="text-[var(--muted-foreground)]"><code>FISStatusTglDoor</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:gray"></span>
+              <div><div class="font-semibold">STTB Kembali</div><div class="text-[var(--muted-foreground)]"><code>FISStatusTglSttbKembali</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:blue"></span>
+              <div><div class="font-semibold">Sudah Invoice</div><div class="text-[var(--muted-foreground)]"><code>FNominalInvoice&lt;&gt;0</code></div></div>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:yellow"></span>
+              <div><div class="font-semibold">Sudah Pelunasan</div><div class="text-[var(--muted-foreground)]"><code>FNominalPelunasan&lt;&gt;0</code></div></div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)] space-y-1">
+            <div><strong>22 Mode <code class="text-[var(--code-foreground)]">ptampilan</code>:</strong> <span class="font-medium text-[var(--foreground)]">ESTIMASI</span> (default), <span class="font-medium text-[var(--foreground)]">ORDERAN</span>, <span class="font-medium text-[var(--foreground)]">GANTUNGESTIMASIINVOICE</span>, <span class="font-medium text-[var(--foreground)]">ESTIMASIINVOICETAMBAHAN</span>, <span class="font-medium text-[var(--foreground)]">APPROVALASURANSI</span>, <span class="font-medium text-[var(--foreground)]">MASTERPENAWARANHARGA</span>, <span class="font-medium text-[var(--foreground)]">MASTERSHIPPER / PROSPEK / STTB</span>, <span class="font-medium text-[var(--foreground)]">LISTAPPROVALADJUST</span>, <span class="font-medium text-[var(--foreground)]">FREIGHTKAPAL / LSS / SURCHARGEFREIGHT / BIAYALOLO / OPERASIONALPELABUHAN / COMODITY</span>, <span class="font-medium text-[var(--foreground)]">KETERANGANPEMUTIHAN</span>, <span class="font-medium text-[var(--foreground)]">TOP14HARI</span>, dll.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KATALOG ATURAN & VALIDASI -->
+    <section id="tab-rules" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col md:flex-row gap-2.5">
+          <input id="rule-search" type="search" placeholder="Cari ID, aturan, pesan error, nama SP, atau file VB..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-modul" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Semua Modul</option>
+            </select>
+            <select id="filter-kategori" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Semua Kategori</option>
+            </select>
+            <select id="filter-cabang" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Semua Cabang</option>
+              <option value="MDN">MDN</option>
+              <option value="SBY">SBY</option>
+              <option value="SMR">SMR</option>
+              <option value="JKT">JKT</option>
+              <option value="MKS">MKS</option>
+            </select>
+            <button id="btn-export-json" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)] transition-colors">Export JSON</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span id="rule-count-label">Menampilkan 0 aturan</span>
+          <span>Centang kotak di kiri ID untuk menandai progres porting (tersimpan otomatis di browser).</span>
+        </div>
+      </div>
+
+      <div id="rules-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: PARAMETER & CABANG -->
+    <section id="tab-params" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold">Matriks Perilaku Spesifik Cabang (<code class="text-[var(--code-foreground)]">DEFCAB</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Perbedaan aturan bisnis antar cabang wajib dimodelkan sebagai konfigurasi tenant/cabang di aplikasi web.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Aspek / Aturan</th>
+                <th class="py-2 px-3">MDN</th>
+                <th class="py-2 px-3">SBY &amp; SMR</th>
+                <th class="py-2 px-3">JKT</th>
+                <th class="py-2 px-3">MKS</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Comodity &amp; Premi Asuransi</td>
+                <td class="py-2.5 px-3"><code>SearchComodity</code> tidak wajib</td>
+                <td class="py-2.5 px-3"><code>SearchComodity</code> wajib diisi; panel OPP/OPT/Trucking Asuransi aktif</td>
+                <td class="py-2.5 px-3">Panel Premi Asuransi JKT aktif &amp; simpan ke <code>lSaveApprovalAsuransi()</code></td>
+                <td class="py-2.5 px-3"><code>SearchComodity</code> wajib diisi</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Validasi No Container saat Simpan</td>
+                <td class="py-2.5 px-3">Tidak dicek di VB</td>
+                <td class="py-2.5 px-3">Wajib &gt; 4 char &amp; bukan <code>"MENYUSUL"</code> (jika bukan LCL)</td>
+                <td class="py-2.5 px-3">Wajib &gt; 4 char &amp; bukan <code>"MENYUSUL"</code> (jika bukan LCL)</td>
+                <td class="py-2.5 px-3">Tidak dicek di VB</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Asuransi OPP, OPT, Trucking Muat &amp; Door</td>
+                <td class="py-2.5 px-3">Nilai asuransi = 0</td>
+                <td class="py-2.5 px-3">Wajib &gt; 0 jika checkbox <code>Include</code> tidak dicentang + konfirmasi YesNo</td>
+                <td class="py-2.5 px-3">Nilai asuransi = 0 (pakai <code>CalcNominalPremi</code>)</td>
+                <td class="py-2.5 px-3">Nilai asuransi = 0</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">EMKL Fee / Biaya Kantor</td>
+                <td class="py-2.5 px-3"><code>BIAYAKANTOR</code></td>
+                <td class="py-2.5 px-3"><code>BIAYAKANTOR</code></td>
+                <td class="py-2.5 px-3"><code>BIAYAKANTOR</code></td>
+                <td class="py-2.5 px-3">Cek <code>GetJobLcl</code> + <code>BIAYAKANTOR</code>; menu Laporan &amp; Update Comodity tampil</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Format &amp; Kolom Weekly Report</td>
+                <td class="py-2.5 px-3">Format standar</td>
+                <td class="py-2.5 px-3">Header &amp; kolom tambahan khusus SBY/SMR</td>
+                <td class="py-2.5 px-3">Header tambahan (tanpa kolom SBY/SMR)</td>
+                <td class="py-2.5 px-3">Format standar</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Sinkronisasi Shipper Prospek ke Cloud</td>
+                <td class="py-2.5 px-3"><code>BeginTransmdn</code> + <code>UpdateProspekCloud("MDN")</code></td>
+                <td class="py-2.5 px-3"><code>BeginTranssby/smr</code> + <code>UpdateProspekCloud</code></td>
+                <td class="py-2.5 px-3"><code>BeginTransjkt</code> + <code>UpdateProspekCloud("JKT")</code></td>
+                <td class="py-2.5 px-3"><code>BeginTransmks</code> + <code>UpdateProspekCloud("MKS")</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold">Daftar Lengkap Parameter Sistem (<code class="text-[var(--code-foreground)]">FParameter</code> / <code class="text-[var(--code-foreground)]">clsSystem.GetParameter</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Seluruh 20 kunci konfigurasi global yang dibaca langsung oleh modul Estimasi Biaya.</p>
+        </div>
+        <div id="params-table" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HAK AKSES & APPROVAL -->
+    <section id="tab-access" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-semibold">Model Hak Akses Standar (<code class="text-[var(--code-foreground)]">lGetAkses</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Saat startup, aplikasi menerima argumen CLI: <code>[0]=CmpyName</code>, <code>[1]=UserId</code>, <code>[2]=MenuOrder</code>, <code>[3]=Divisi</code>. Setiap aksi CRUD memeriksa <code class="text-[var(--code-foreground)]">clsSystem.lGetAkses(UserId, MenuOrder, Aksi)</code>.
+          </p>
+          <ul class="text-xs space-y-2">
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>ADD</strong> — Entri Estimasi Biaya baru, simpan saat <code>IsEdit=False</code>, tambah Penawaran Harga, Adjust Omset Gantung, Cross Invoice, Open Estimasi, serta Master Data.</li>
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>EDIT</strong> — Buka form Ubah Estimasi, simpan saat <code>IsEdit=True</code>, ubah Master Freight/Lolo/Surcharge/LSS/Comodity/Shipper Prospek.</li>
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>DELETE</strong> — Hapus Estimasi Biaya (setelah melewati cek Close Job, Search Biaya, &amp; Tutup Buku/Approved Pusat/Invoice di SP).</li>
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>PRINT</strong> — Cetak Estimasi Biaya, Cetak Surat Shipper, Cetak Shipper Prospek, dan Cetak Penawaran Harga.</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Matriks Otoritas Fitur &amp; Approval (<code class="text-[var(--code-foreground)]">GetParameterUser</code>)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">23 flag per-user yang menentukan visibilitas menu NavBar &amp; izin eksekusi modul khusus.</p>
+            </div>
+            <input id="access-search" type="search" placeholder="Filter flag user..." class="px-2.5 py-1.5 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+          </div>
+          <div id="access-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: VALIDASI SERVER (SP) -->
+    <section id="tab-sp" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Katalog Validasi Sisi Server (SQL Server <code class="text-[var(--code-foreground)]">RAISERROR</code>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Aturan bisnis kritis yang ditegakkan oleh Stored Procedure di <code class="text-[var(--code-foreground)]">dbTAS</code> (di luar validasi UI VB).</p>
+          </div>
+          <input id="sp-search" type="search" placeholder="Cari nama SP atau pesan error..." class="px-2.5 py-1.5 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+        </div>
+        <div id="sp-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const FLOW_STEPS = [
+      {
+        id: 'startup',
+        step: '1. Startup & Lingkungan',
+        badge: 'Init',
+        desc: 'Validasi argumen CLI, Regional Setting Windows, versi EXE, dan koneksi terenkripsi.',
+        points: [
+          'Ambil argumen CLI via GetArgument(): CmpyName, UserId, MenuOrder, Divisi. Jika UserId kosong -> Error "Program Tidak Dapat DiJalankan" lalu End.',
+          'Regional Setting sistem wajib "ENGLISH (UNITED STATES)"; jika tidak -> blokir dan tutup aplikasi.',
+          'Cek versi program via clsSystem.SearchKodeProgram(pKodeProgram="13-04-2023", pMenuExe="TAS_OM_002.exe").',
+          'Jika SIMPANPDFOTOMATIS="1": verifikasi kesiapan drive DRIVEPDFOTOMATIS; jika belum siap -> "Anda Belum Login ke Server".',
+          'Atur visibilitas 20+ menu NavBar berdasarkan GetParameterUser(...) dan DEFCAB (mis. Laporan/Update Comodity khusus MKS).'
+        ],
+        webNote: 'Di aplikasi web: gantikan argumen CLI dengan JWT/Session Auth, gunakan ISO-8601 untuk tanggal agar independen dari locale OS, dan simpan PDF ke cloud/object storage server.'
+      },
+      {
+        id: 'precheck',
+        step: '2. Pra-Validasi Aksi Grid Utama',
+        badge: 'Guard',
+        desc: 'Pemeriksaan sebelum membuka form Entri, Ubah, Hapus, atau Approval dari FrmEstimasiBiaya_Utama.',
+        points: [
+          'Grid Utama mendukung 22 mode ptampilan (ESTIMASI, ORDERAN, GANTUNGESTIMASIINVOICE, ESTIMASIINVOICETAMBAHAN, APPROVALASURANSI, PENAWARANHARGA, SHIPPERPROSPEK, dll).',
+          'UBAH (mode ESTIMASI/ORDERAN): cek lGetAkses("EDIT") -> SearchJobEstimasi -> CloseJobMuatan -> ValidasiEstimasiBiaya -> SearchBl (tolak jika sudah proses BL).',
+          'HAPUS: cek lGetAkses("DELETE") -> CloseJobMuatan -> SearchBiaya (tolak jika sudah ada entry biaya) -> DeleteData().',
+          'CETAK: cek lGetAkses("PRINT") -> CloseJobMuatan -> buka Report sesuai ptampilan (Estimasi / Surat Shipper / Shipper Prospek / Penawaran Harga).'
+        ],
+        webNote: 'Jadikan pengecekan pra-edit & pra-hapus sebagai API pre-flight guard agar UI dan Backend memiliki status kunci yang konsisten.'
+      },
+      {
+        id: 'entry',
+        step: '3. Form Entri Estimasi Biaya',
+        badge: 'UI Rules',
+        desc: 'Memuat data job, detail Tagih Lain, Biaya Stuffing, Biaya Dooring, Asuransi, dan perhitungan Profit.',
+        points: [
+          'Load detail Job (LoadFNTrans), detail Tagih Lain (GridView1), Biaya Stuffing (GridView3), dan Biaya Dooring (GridView10).',
+          'Hitung otomatis Total Biaya = Biaya Stuffing + Nominal Admin + Biaya Dooring + EMKL Fee (BIAYAKANTOR) + PPh; Profit = Revenue + Tagih Lain - Total Biaya.',
+          'Jika DEFCAB="SBY" atau "SMR" pada mode baru: auto-populate CalcOppAsuransi, CalcTruckingMuatAsuransi, CalcOptAsuransi, dan CalcTruckingDoorAsuransi dari grid.',
+          'Jika DEFCAB="JKT": tampilkan panel Premi Asuransi (CalcNominalPremi, CalcPremiBiaya, CalcNilaiPremiBiaya).'
+        ],
+        webNote: 'Pisahkan kalkulasi summary (Total Biaya, PPN, PPh, Profit) ke shared pure-function di frontend + verifikasi ulang di backend saat POST/PUT.'
+      },
+      {
+        id: 'validate',
+        step: '4. Validasi Simpan (Client + SP)',
+        badge: 'Validate',
+        desc: 'Validasi berlapis sebelum transaksi DB dimulai: Pajak, Profit Minus, Asuransi, Freight Charges, dan Trado Luar.',
+        points: [
+          'Cek Profit Minus (txtProfit < 0): wajib sudah mendapat Approval Job Minus (GetApprovalJobMinus); jika belum dan APPROVALJOBMINUS=1, buka panel UserKeteranganJobMinus.',
+          'Cek Lolo Dooring Agen untuk DOORTODOOR/PORTTODOOR (non-LCL) bila parameter LOLODOORINGAGEN=1.',
+          'lIsOKSave(): cek Non-Pajak (PPN tidak boleh dicentang), Comodity (wajib untuk MKS/SBY/SMR), EMKL Lain, Premi Biaya, Shipper STTB, nilai Tagih/Biaya tidak minus & tidak di bawah 200, Freight Charges > 200.000, Trado Luar wajib harga pusat, Biaya Trucking Dooring wajib > 0 (jika DTD/PTD non-LCL/non-PTD), No Container > 4 char & != "MENYUSUL" (JKT/SBY/SMR non-LCL).',
+          'lIsValidBiaya() & lIsPpn(): cek Biaya Asuransi, Freight Kapal, field FIsWajibIsi=True tidak boleh 0, serta kesesuaian PPN terhadap job pajak/non-pajak.'
+        ],
+        webNote: 'Satukan seluruh aturan validasi lIsOKSave, lIsValidBiaya, dan lIsPpn menjadi Business Validator di backend API sebelum membuka transaksi DB.'
+      },
+      {
+        id: 'save',
+        step: '5. Transaksi Simpan, Repost & Anti-Deadlock',
+        badge: 'Commit',
+        desc: 'Urutan transaksi simpan ke SQL Server, posting jurnal otomatis, serta proteksi performa & deadlock.',
+        points: [
+          'Transaksi Utama (Auto-Retry Deadlock 1205 maks 3x): Delete() -> Add() -> AddLcl() (jika LCL) -> loop AddInv() (GridView1) -> loop AddBiaya() (GridView3 isDoor=0 & GridView10 isDoor=1) -> CommitTrans().',
+          'Transaksi Diskon Trucking: BeginTrans -> AddDIscountTrucking() -> CommitTrans().',
+          'Posting Ulang: UpdateNilaiSelisih() & RepostEstMuatan() (dilengkapi Auto-Retry Deadlock 1205).',
+          'Opsional pasca-simpan: jika DEFCAB="JKT" & premi terisi -> lSaveApprovalAsuransi(); jika SearchShipperSttb tampil -> UpdateTEstMarketingShipperSttb(); jika TAMPILCETAKSIMPANESTIMASIBIAYA="1" -> buka Report.'
+        ],
+        webNote: 'Gunakan index FNJ/FNTrans yang tepat, hindari WITH RECOMPILE pada SP loop, gunakan set-based INSERT pada RepostEstMuatan, dan pertahankan mekanisme retry error 1205.'
+      },
+      {
+        id: 'ops',
+        step: '6. Invoice Tambahan, Omset Gantung & Penawaran',
+        badge: 'Post-Entry',
+        desc: 'Modul lanjutan setelah Estimasi Biaya tersimpan: Invoice Tambahan, Adjust Omset Gantung, Penawaran Harga, dan Prospek.',
+        points: [
+          'Estimasi Invoice Tambahan & Cross Invoice: pembuatan ABI/Invoice Tambahan (Storage/Demurrage, Reimbursement, Asuransi, Klaim) serta Cross Invoice ke realisasi.',
+          'Adjust Omset Gantung: tarik 4 grid (Omset Gantung, Biaya Gantung, Piutang Belum Lunas, Omset Gantung Stodem); simpan via JSON ke usp_InsTAdjustOmsetGantungJson dengan blokir jika masih ada Biaya Gantung / Invoice Belum Lunas / Stodem, serta limit 3x proses & approval Kacab.',
+          'Penawaran Harga & Shipper Prospek: manajemen Penawaran Harga (Tujuan, Asuransi, FreeTime) dan sinkronisasi Shipper Prospek antar cabang & cloud.'
+        ],
+        webNote: 'Modelkan setiap sub-modul sebagai resource REST/GraphQL terpisah dengan validasi state transaksi yang ketat.'
+      }
+    ];
+
+    const CASCADES = {
+      'txtKode (No Job)': {
+        trigger: 'txtKode.EditValueChanged / Pilih Job',
+        effects: [
+          'Muat header job via LoadFNTrans & status pajak (pisnonpajak).',
+          'Muat 3 grid detail: Tagih Lain (GridView1), Biaya Stuffing (GridView3), Biaya Dooring (GridView10).',
+          'Jalankan lBindCombo() (Master Biaya & Asuransi), lbindcombo2(), lBindComboAsuransi(), dan hitung ulang lSum().'
+        ]
+      },
+      'txtRevenue': {
+        trigger: 'txtRevenue.EditValueChanged',
+        effects: [
+          'Jika chkPPn.Checked = True -> hitung ulang CalcNominalPpn = Round(GetNilaiPpn(TglServer) * Revenue, 0).',
+          'Jalankan lSum() untuk menghitung ulang Total Biaya, PPh, dan Profit.'
+        ]
+      },
+      'chkPPn': {
+        trigger: 'chkPPn.CheckedChanged',
+        effects: [
+          'Checked=False -> CalcNominalPpn.EditValue = 0.',
+          'Checked=True -> ambil tarif PPN server (GetNilaiPpn) dan hitung CalcNominalPpn = Round(tarif * txtRevenue, 0).'
+        ]
+      },
+      'SearchPremiBiaya & Premi': {
+        trigger: 'SearchPremiBiaya / CalcNominalPremi / CalcPremiBiaya / CalcPremiTagih1',
+        effects: [
+          'Hitung otomatis CalcNilaiPremiBiaya = Round(CalcNominalPremi * CalcPremiBiaya, 0).',
+          'Hitung otomatis CalcNilaiPremiTagih = Round(CalcNominalPremi * CalcPremiTagih1, 0).',
+          'Sinkronkan nilai biaya asuransi & tagih asuransi ke grid terkait.'
+        ]
+      },
+      'Asuransi SBY/SMR': {
+        trigger: 'CalcOppAsuransi / CalcOptAsuransi / CalcTruckingMuatAsuransi / CalcTruckingDoorAsuransi',
+        effects: [
+          'Khusus cabang SBY & SMR: perubahan nilai komponen asuransi memicu perhitungan ulang dasar nilai pertanggungan asuransi (pnAsuransi) dan nominal Biaya Asuransi pada GridView3.'
+        ]
+      },
+      'SearchComodity': {
+        trigger: 'SearchComodity.EditValueChanged',
+        effects: [
+          'Ambil tarif rate asuransi komoditi (txtRateComodity) untuk perhitungan premi asuransi cabang MKS/SBY/SMR.'
+        ]
+      },
+      'CalcNominalDisc': {
+        trigger: 'CalcNominalDisc.EditValueChanged',
+        effects: [
+          'Hitung ulang potongan diskon trucking pada baris BIAYA TRUCKING MUAT (FNominalSebelumDisc - FNominalDisc) dan panggil lSum().'
+        ]
+      },
+      'SearchJenisOrderan & Bulan (Omset Gantung)': {
+        trigger: 'SearchJenisOrderan / SearchBulan.EditValueChanged (Adjust Omset Gantung)',
+        effects: [
+          'SearchJenisOrderan berubah -> muat ulang combo Bulan (lbindcomboBUlan).',
+          'SearchJenisOrderan & SearchBulan terisi -> muat ulang combo Marketing (lbindcomboMMarketing).',
+          'Klik Proses -> muat 4 tabel sekaligus dari usp_GetProsesAdjustomsetgantung.'
+        ]
+      },
+      'SearchMarketing & Shipper (Penawaran)': {
+        trigger: 'SearchMarketing / SearchShipper.EditValueChanged (Penawaran Harga)',
+        effects: [
+          'SearchMarketing berubah -> muat ulang combo Shipper (lbindcomboshipper).',
+          'SearchShipper berubah -> muat template grid Tujuan, Asuransi, FreeTime baru & muat combo Kode Prospek (lbindcomboProspek).'
+        ]
+      }
+    };
+
+    const RULES = [
+      // STARTUP & UMUM
+      { id: 'EB-MOD-01', modul: 'Startup & Umum', pemicu: 'Form Load', kategori: 'Parameter Sistem', cabang: 'Semua',
+        aturan: 'Regional Setting Windows harus "ENGLISH (UNITED STATES)"; jika tidak, tampilkan error dan tutup aplikasi.',
+        pesan: 'Regional Setting <nama> Tidak sesuai, Harus English (United States)',
+        terkait: 'Thread.CurrentThread.CurrentCulture', sumber: 'FrmEstimasiBiaya_Utama.vb:76',
+        porting: 'Di web gunakan format tanggal ISO-8601 (yyyy-MM-dd) & format angka konsisten tanpa bergantung locale OS.' },
+      { id: 'EB-MOD-02', modul: 'Startup & Umum', pemicu: 'GetArgument()', kategori: 'Akses', cabang: 'Semua',
+        aturan: 'Aplikasi wajib menerima argumen UserId (index 1 CLI); jika kosong, program dihentikan. Versi EXE diverifikasi via SearchKodeProgram("13-04-2023", "TAS_OM_002.exe").',
+        pesan: 'Program Tidak Dapat DiJalankan',
+        terkait: 'MainInfo.UserId, MainInfo.MenuOrder, MainInfo.Divisi, SearchKodeProgram', sumber: 'FrmEstimasiBiaya_Utama.vb:82-105',
+        porting: 'Gantikan argumen CLI dengan JWT/Session auth middleware di API.' },
+      { id: 'EB-MOD-03', modul: 'Startup & Umum', pemicu: 'Form Load (PDF Otomatis)', kategori: 'Parameter Sistem', cabang: 'Semua',
+        aturan: 'Jika GetParameterUser(UserId, "SIMPANPDFOTOMATIS") = "1", sistem mengecek kesiapan drive DRIVEPDFOTOMATIS; jika belum siap -> program ditutup.',
+        pesan: 'Anda Belum Login ke Server',
+        terkait: 'SIMPANPDFOTOMATIS, DRIVEPDFOTOMATIS', sumber: 'FrmEstimasiBiaya_Utama.vb:108-123',
+        porting: 'Simpan PDF otomatis ke storage server / S3 bucket tanpa ketergantungan mapped network drive.' },
+
+      // GRID UTAMA
+      { id: 'EB-UTM-01', modul: 'Grid Utama', pemicu: 'InitData / Master Detail', kategori: 'Alur Proses', cabang: 'Semua',
+        aturan: 'Saat mode ESTIMASI dengan BarMasterDetail=True, selisih tanggal barTglDr dan barTglSd maksimal 1 hari (2 hari kalender). Jika lebih, wajib pakai tampilan Master.',
+        pesan: 'Untuk Master Detail tanggal yang bisa di pilih hanya 2 hari, Gunakan Tampilan Master',
+        terkait: 'BarMasterDetail, barTglDr, barTglSd', sumber: 'FrmEstimasiBiaya_Utama.vb:338-342',
+        porting: 'Terapkan validasi range tanggal <= 2 hari untuk endpoint master-detail atau gunakan lazy-load detail per row.' },
+      { id: 'EB-UTM-02', modul: 'Grid Utama', pemicu: 'btnUbahBar_ItemClick', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Sebelum membuka Form Edit Estimasi: cek lGetAkses("EDIT") -> SearchJobEstimasi -> CloseJobMuatan -> ValidasiEstimasiBiaya -> SearchBl (tolak jika job sudah proses BL).',
+        pesan: 'Job Sudah Proses Bl, Proses tidak Bisa DIlanjutkan',
+        terkait: 'usp_GetDataTEstMarketingBySearchJobEstimasi, usp_GetDataTEstMarketingByValidasiEstimasiBiaya, SearchBl', sumber: 'FrmEstimasiBiaya_Utama.vb:2215-2250',
+        porting: 'Sediakan endpoint pre-flight GET /estimasi/{id}/edit-eligibility sebelum membuka form edit.' },
+      { id: 'EB-UTM-03', modul: 'Grid Utama', pemicu: 'btnHapusBar_ItemClick', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Sebelum hapus Estimasi: cek CloseJobMuatan -> SearchBiaya (tolak jika sudah entry biaya) -> DeleteData() (cek lGetAkses("DELETE") + konfirmasi YesNo + usp_DelTEstMarketing).',
+        pesan: 'Anda Yakin Melakukan Penghapusan Data ...?',
+        terkait: 'DeleteData, usp_DelTEstMarketing', sumber: 'FrmEstimasiBiaya_Utama.vb:1959-1980, 2260-2285',
+        porting: 'Pindahkan seluruh validasi hapus ke endpoint DELETE /estimasi/{id}.' },
+      { id: 'EB-UTM-04', modul: 'Grid Utama', pemicu: 'btnEntriBar / btnUbahBar (22 Mode)', kategori: 'Alur Proses', cabang: 'Semua',
+        aturan: 'Toolbar Entri & Ubah berubah perilaku dinamis mengikuti 22 nilai ptampilan (ESTIMASI, ORDERAN, FREIGHTKAPAL, MASTERPENAWARANHARGA, MASTERMARKETINGWEB, MASTERSHIPPER, MASTERSHIPPERPROSPEK, KETERANGANPEMUTIHAN, MASTERBIAYALOLO, MASTERCOMODITY, MASTEROPERASIONALPELABUHAN, LISTSHIPPERPROSPEK, dll).',
+        pesan: '-',
+        terkait: 'ptampilan', sumber: 'FrmEstimasiBiaya_Utama.vb:2032-2220',
+        porting: 'Di web, pisahkan menjadi halaman/route terpisah per modul daripada menumpuk 22 mode di 1 grid.' },
+
+      // ENTRY ESTIMASI BIAYA
+      { id: 'EB-ENT-01', modul: 'Entry Estimasi', pemicu: 'btnSimpan_Click', kategori: 'Perhitungan', cabang: 'Semua',
+        aturan: 'Jika txtProfit.EditValue < 0: cek GetApprovalJobMinus(txtKode); jika belum di-approve, simpan ditolak. Bila APPROVALJOBMINUS=1, buka panel UserKeteranganJobMinus untuk input keterangan alasan minus.',
+        pesan: 'Tidak Bisa Simpan profit Minus',
+        terkait: 'APPROVALJOBMINUS, GetApprovalJobMinus, UserKeteranganJobMinus', sumber: 'FrmEstimasiBiaya_Entry.vb:1750-1785',
+        porting: 'Validasi profit < 0 di backend; kembalikan status 422 dengan flag requiresMinusApproval=true.' },
+      { id: 'EB-ENT-02', modul: 'Entry Estimasi', pemicu: 'btnSimpan_Click', kategori: 'Cabang Spesifik', cabang: 'SBY/SMR',
+        aturan: 'Khusus DEFCAB="SBY" atau "SMR": OPP, OPT, Trucking Muat, dan Trucking Door untuk asuransi masing-masing wajib > 0 jika checkbox Include tidak dicentang, dan tidak boleh > 0 jika Include dicentang. Setiap nilai > 0 memunculkan konfirmasi YesNo.',
+        pesan: 'Nilai Opp/Opt/Trucking Untuk Asuransi Masih 0 / Tidak 0, Include Dalam Keadaan Terceklist',
+        terkait: 'CheckOppInclude, CheckOptInclude, CheckTruckingMuatInclude, CheckTruckingDoorInclude', sumber: 'FrmEstimasiBiaya_Entry.vb:1625-1695',
+        porting: 'Terapkan validasi XOR (Include XOR Nominal > 0) di frontend & backend khusus cabang SBY/SMR.' },
+      { id: 'EB-ENT-03', modul: 'Entry Estimasi', pemicu: 'btnSimpan_Click', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Jika jenis muatan = DOORTODOOR atau PORTTODOOR dan non-LCL serta LOLODOORINGAGEN = "1": jalankan validasi GetLoloDooringAgen(txtKode).',
+        pesan: 'Error dari SP GetLoloDooringAgen',
+        terkait: 'DOORTODOOR, PORTTODOOR, LOLODOORINGAGEN, usp_GetLoloDooringAgen', sumber: 'FrmEstimasiBiaya_Entry.vb:1787-1797',
+        porting: 'Jalankan pengecekan Lolo Dooring Agen di backend service saat simpan.' },
+      { id: 'EB-ENT-04', modul: 'Entry Estimasi', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Validasi field wajib: Kode Job tidak kosong; untuk Non-Pajak (pisnonpajak=True), chkPPn tidak boleh dicentang; Comodity wajib untuk MKS/SBY/SMR; EMKL Lain wajib jika tujuan bukan cabang; Premi Biaya wajib; Shipper STTB wajib jika ada di GetDataTEstMarketingSttbShipper; To Invoice wajib.',
+        pesan: 'Untuk Non Pajak, ppn Tidak boleh diisi / Comodity wajib Diisi / Tujuan Yang Bukan Cabang, Harap Mengisi nama Emkl / Premi Biaya Wajib DIisi / Shipper Sttb Wajib Diisi',
+        terkait: 'DEFCAB, Getdatavalidasiest, GetDataTEstMarketingSttbShipper', sumber: 'FrmEstimasiBiaya_Entry.vb:727-820',
+        porting: 'Validasi skema DTO kondisional di backend berdasarkan flag pajak, cabang, dan tujuan.' },
+      { id: 'EB-ENT-05', modul: 'Entry Estimasi', pemicu: 'lIsOKSave()', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Nilai nominal di Grid Tagih Lain (GridView1), Biaya Stuffing (GridView3), dan Biaya Dooring (GridView10) tidak boleh < 0 dan jika != 0 tidak boleh < 200. Total kelompok Biaya Freight Charges harus > 200.000 (bila GetValidasiFreightCharges=1).',
+        pesan: 'Nilai Tagih/Biaya Tidak Boleh <200 / kelompok Biaya Freight Charges ... harus diatas 200.000',
+        terkait: 'GetDataFreightCharges, GetValidasiFreightCharges', sumber: 'FrmEstimasiBiaya_Entry.vb:824-895',
+        porting: 'Validasi nilai minimum per item (>= 200 jika != 0) dan total Freight Charges > 200.000 di backend.' },
+      { id: 'EB-ENT-06', modul: 'Entry Estimasi', pemicu: 'lIsOKSave()', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Trado Luar (non-LCL, non-PTD): jika GetDataTOrderanMuatanFIsTradoLuar=1, baris BIAYA TRUCKING MUAT wajib memiliki FNominalHargaTruckingPusat > 0. Jika DOORTODOOR/PORTTODOOR (non-LCL, non-PTD): baris BIAYA TRUCKING DOORING wajib > 0.',
+        pesan: 'Job Merupakan Trado Luar, Harga Trado Luar Wajib Diisi / Proses Tidak Bisa dilanjutkan Biaya Door wajib Diisi',
+        terkait: 'GetDataTOrderanMuatanFIsTradoLuar, DOORTODOOR, PORTTODOOR', sumber: 'FrmEstimasiBiaya_Entry.vb:897-940',
+        porting: 'Pastikan pengecekan Trado Luar & Biaya Dooring berjalan di server validator.' },
+      { id: 'EB-ENT-07', modul: 'Entry Estimasi', pemicu: 'lIsOKSave()', kategori: 'Cabang Spesifik', cabang: 'JKT/SBY/SMR',
+        aturan: 'Khusus DEFCAB="JKT", "SBY", atau "SMR" dan bukan LCL: No Container tidak boleh "MENYUSUL" dan panjangnya harus > 4 karakter.',
+        pesan: 'Data No Container Masih Kosong, Proses tidak Bisa Dilanjut',
+        terkait: 'DEFCAB, txtNoContainer', sumber: 'FrmEstimasiBiaya_Entry.vb:945-950',
+        porting: 'Tambahkan rule validasi nomor container di backend untuk cabang JKT/SBY/SMR.' },
+      { id: 'EB-ENT-08', modul: 'Entry Estimasi', pemicu: 'lIsValidBiaya() & lIsPpn()', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'lIsValidBiaya(): jika BIAYA ASURANSI = 0 -> cek apakah shipper punya asuransi sendiri; jika FREIGHT KAPAL = 0 -> cek apakah Job PTD atau Non-Freight; baris dengan FIsWajibIsi=True tidak boleh 0. lIsPpn(): cek SearchJobPpn untuk memastikan PPN tercentang pada job pajak & tidak tercentang pada non-pajak.',
+        pesan: 'BIAYA ASURANSI/FREIGHT KAPAL Masih 0 / Ada Nilai Estimasi Wajib isi bernilai 0 / Job Merupakan Job Pajak, Harap isi Nilai PPnnya',
+        terkait: 'LoadFNTransValid, GetAsuransiShipper, SearchJobPpn', sumber: 'FrmEstimasiBiaya_Entry.vb:960-1150',
+        porting: 'Jadikan validator wajib di backend sebelum proses simpan.' },
+      { id: 'EB-ENT-09', modul: 'Entry Estimasi', pemicu: 'lSave() (Performa & Anti-Deadlock)', kategori: 'Performa & Deadlock', cabang: 'Semua',
+        aturan: 'Transaksi Simpan menggunakan Auto-Retry Deadlock (SQL Error 1205, maks 3x dengan jeda 250ms*n) pada blok utama & RepostEstMuatan; validasi grid & parameter DEFCAB dipindah ke sebelum BeginTrans(); baris nominal 0 tidak query GetDataFreightCharges.',
+        pesan: '-',
+        terkait: 'SP_Perf_Indexes_EstimasiBiaya.sql, usp_DelTEstMarketing, usp_InsTEstMarketingBiaya, usp_RePostEstMuatan', sumber: 'FrmEstimasiBiaya_Entry.vb:1175-1405',
+        porting: 'Terapkan pola retry deadlock 1205 & pastikan index FNJ/FNTrans/RAkunDetail/RekapitulasiOrderan terpasang di DB.' },
+
+      // ADJUST OMSET GANTUNG
+      { id: 'EB-AOG-01', modul: 'Adjust Omset Gantung', pemicu: 'lIsOKSave()', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Proses Adjust Omset Gantung hanya boleh disimpan jika: (1) Grid Omset Gantung (GridView1) ada data (> 0), (2) Grid Biaya Gantung (GridView3) = 0 baris, (3) Grid Piutang Belum Lunas (GridView8) = 0 baris, (4) Grid Omset Gantung Stodem (GridView7) = 0 baris.',
+        pesan: 'Simpan Tidak Bisa Dilanjutkan, Masih Ada Estimasi Biaya belum Di proses Biaya / Masih Ada invoice yang belum Lunas / Masih Ada Omset Gantung Stodem Belum DI Buat Invoice',
+        terkait: 'usp_GetProsesAdjustomsetgantung, usp_InsTAdjustOmsetGantungJson', sumber: 'FrmEstimasiBiaya_AdjustOmsetGantung.vb:210-238',
+        porting: 'Validasi keempat kondisi tabel ini di backend API sebelum memproses JSON adjust omset gantung.' },
+
+      // INVOICE TAMBAHAN & CROSS INVOICE
+      { id: 'EB-INV-01', modul: 'Invoice Tambahan', pemicu: 'frmEstimasiBiaya_EstInvoiceTambahan', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Checkbox Storage Demurrage dan Reimbursement hanya boleh dicentang jika untuk Invoice Tambahan (bukan Invoice Utama); sebaliknya Checkbox Asuransi hanya untuk Invoice Utama; Keterangan wajib diisi.',
+        pesan: 'Untuk Checklist Storage Demurage hanya Untuk Invoice Tambahan / Untuk Checklist Asuransi hanya Untuk Invoice Utama / Untuk Keterangan Wajib Diisi',
+        terkait: 'usp_InsTEstMarketingInvTambahan, usp_UpdTEstMarketingInvTambahan', sumber: 'frmEstimasiBiaya_EstInvoiceTambahan.vb:109-140',
+        porting: 'Validasi mutual-exclusion jenis tagihan tambahan di form & API.' },
+      { id: 'EB-INV-02', modul: 'Invoice Tambahan', pemicu: 'frmEstimasiBiaya_AppCrosEstInvTambahan', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Cross Invoice Estimasi Tambahan mewajibkan minimal 1 baris dicentang (FPilih=True) dan detail data tidak kosong; membuat nomor jurnal INV baru dan menandai estimasi tambahan sudah cross.',
+        pesan: 'Tidak ada Data Yang Dipilih / Detail data tidak ada',
+        terkait: 'AddTRealMarketingCross, UpdateCrossEstInvoiceTambahanData, AddProsesCrossInvoiceTambahan', sumber: 'frmEstimasiBiaya_AppCrosEstInvTambahan.vb:75-185',
+        porting: 'Implementasikan sebagai endpoint batch cross-invoice dalam 1 transaksi DB.' },
+      { id: 'EB-INV-03', modul: 'Invoice Tambahan', pemicu: 'frmEstimasiBiaya_RincianInvoice', kategori: 'Akses', cabang: 'Semua',
+        aturan: 'Tombol Proses Invoice 0 hanya aktif/diizinkan jika GetParameterUser(UserId, "PROSESINVOICE0") = "1".',
+        pesan: '-',
+        terkait: 'PROSESINVOICE0', sumber: 'frmEstimasiBiaya_RincianInvoice.vb:28',
+        porting: 'Sembunyikan/lindungi aksi Proses Invoice 0 dengan permission flag PROSESINVOICE0.' },
+
+      // PENAWARAN HARGA & SHIPPER PROSPEK
+      { id: 'EB-PNW-01', modul: 'Penawaran Harga', pemicu: 'FrmEstimasiBiaya_PenawaranHarga.lIsOKSave', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Penawaran Harga wajib memiliki minimal 1 baris pada ketiga grid detail: Data Tujuan (GridView1), Data Asuransi (GridView3), dan Data FreeTime (GridView8).',
+        pesan: 'Simpan Tidak Bisa Dilanjutkan, Data Tujuan / Asuransi / FreeTime Tidak Ada',
+        terkait: 'InsTPenawaranHarga, InsTPenawaranHargaTujuan/Asuransi/FreeTime', sumber: 'FrmEstimasiBiaya_PenawaranHarga.vb:328-348',
+        porting: 'Validasi minimal 1 item untuk setiap detail array pada payload Penawaran Harga.' },
+      { id: 'EB-SHP-01', modul: 'Shipper & Prospek', pemicu: 'FrmEstimasiBiaya_EntryShipperProspek', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Validasi ketat panjang karakter (minimal 3 karakter, NIK minimal 15 karakter, TOP > 0 hari): Nama, Kode Prospek (jika PROSPEKBARU=1), Marketing, Syarat & Prosedur Penagihan, Passport/NIK, Alamat, Pemilik, Telp, CP, PIC Keuangan, Data Bank Transfer, dan No WhatsApp. Jika sudah jadi shipper, nama wajib sama dengan entryan prospek.',
+        pesan: 'Nama/Alamat/Bank/... Wajib Di Isi minimal 3 Karakter / NIK Wajib Di Isi minimal 15 Karakter / Top harus diatas 0 Hari',
+        terkait: 'PROSPEKBARU, UBAHDATASHIPPERPROSPEK', sumber: 'FrmEstimasiBiaya_EntryShipperProspek.vb:270-515',
+        porting: 'Gunakan schema validation (minLength, minValue, conditional required) di form & API Shipper Prospek.' },
+
+      // APPROVAL & OPEN ESTIMASI
+      { id: 'EB-OPN-01', modul: 'Open Estimasi & Approval', pemicu: 'OpenEstimasi / OpenEstimasiBiaya / ApprovalReimbursement', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Open Estimasi & Open Estimasi Biaya wajib memilih minimal 1 job (FPilih=True) dengan akses ADD. Approval Reimbursement Omset Gantung wajib mengisi No Bukti Biaya, minimal 1 job terpilih, dan total nominal detail harus sama persis dengan nominal header.',
+        pesan: 'Tidak Ada Job Yang Belum Di Pilih / No Bukti Biaya Wajib Diisi / Nominal Herder dengan Detail Tidak sama',
+        terkait: 'OPENESTIMASIMARKETING, OPENESTIMASIBIAYANOL, REIMBURSEMENTOMSETGANTUNG', sumber: 'frmEstimasiBiaya_OpenEstimasi.vb; frmEstimasiBiaya_ApprovalReimbursementOmsetGantung.vb:105-130',
+        porting: 'Validasi sum(detail.nominal) === header.nominal di backend saat approval reimbursement.' },
+      { id: 'EB-MAS-01', modul: 'Master & Approval', pemicu: 'MasterBiaya / ApprovalAsuransi / ApprovalConsignee', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Master Biaya: Consignee, Container, dan detail biaya wajib ada. Approval Asuransi: Job, Comodity, Nominal Premi, Premi Biaya, dan Nilai Premi Biaya wajib terisi. Approval Consignee: Consignee, Job, Data Bongkar valid, dan detail wajib ada.',
+        pesan: 'Consignee/Container/Comodity/Nominal Premi Wajib Diisi',
+        terkait: 'frmEstimasiBiaya_MasterBiaya, frmEstimasiBiaya_ApprovalAsuransi, frmEstimasiBiaya_ApprovalConsignee', sumber: 'Lihat masing-masing form',
+        porting: 'Terapkan validasi required fields pada endpoint master & approval.' }
+    ];
+
+    const PARAMS = [
+      { key: 'DEFCAB', tipe: 'String (SBY/SMR/MDN/MKS/JKT)', efek: 'Cabang aktif; mengatur validasi Comodity, Asuransi OPP/OPT/Trucking (SBY/SMR), Premi Asuransi (JKT), No Container > 4 char (JKT/SBY/SMR), menu Comodity (MKS), format Weekly Report, dan sinkronisasi Shipper Cloud.' },
+      { key: 'CABANG', tipe: 'String (Nama Cabang)', efek: 'Parameter cabang untuk filter list approval orderan dan validasi tujuan cabang.' },
+      { key: 'DOORTODOOR', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Door-to-Door; memicu kewajiban Biaya Trucking Dooring > 0 dan pengecekan Lolo Dooring Agen.' },
+      { key: 'PORTTODOOR', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Port-to-Door; memicu kewajiban Biaya Trucking Dooring > 0 dan pengecekan Lolo Dooring Agen.' },
+      { key: 'DOORTOPORT', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Door-to-Port untuk penentuan jenis layanan di form Entry.' },
+      { key: 'DOORTOCY', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Door-to-CY untuk penentuan jenis layanan di form Entry.' },
+      { key: 'PORTTOPORT', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Port-to-Port untuk penentuan jenis layanan di form Entry.' },
+      { key: 'APPROVALJOBMINUS', tipe: 'Bit (0 / 1)', efek: 'Jika 1, saat profit < 0 dan belum di-approve, form membuka panel UserKeteranganJobMinus untuk input alasan job minus.' },
+      { key: 'LOLODOORINGAGEN', tipe: 'Bit (0 / 1)', efek: 'Jika 1, menampilkan menu Master Lolo Dooring Agen dan memvalidasi GetLoloDooringAgen sebelum simpan Estimasi.' },
+      { key: 'BIAYAKANTOR', tipe: 'Money', efek: 'Nominal default EMKL Fee / Biaya Kantor yang otomatis ditambahkan pada lSum() di Form Entry.' },
+      { key: 'DEFAULTOPLAPANGAN', tipe: 'Int (ID)', efek: 'Nilai default parameter operasional lapangan saat load Form Entry.' },
+      { key: 'DEFAULTESTIMASIDOOR', tipe: 'Int / String', efek: 'Nilai default status estimasi door saat inisialisasi Form Entry.' },
+      { key: 'DEFAULTPERUSAHAANASURANSI', tipe: 'Int (ID Asuransi)', efek: 'ID Perusahaan Asuransi default pada dropdown SearchAsuransi saat entri baru.' },
+      { key: 'IDBIAYAFREIGHTKAPAL', tipe: 'Int (ID Biaya)', efek: 'ID komponen biaya Freight Kapal pada frmEstimasiBiaya_MasterBiaya.' },
+      { key: 'IDBYONGKOSBONGKARAN', tipe: 'Int (ID Biaya)', efek: 'ID komponen biaya Ongkos Bongkaran pada frmEstimasiBiaya_MasterBiaya.' },
+      { key: 'MUATANBIAYAASURANSI', tipe: 'Int (ID Biaya)', efek: 'ID komponen Biaya Asuransi untuk perhitungan otomatis di Master Biaya.' },
+      { key: 'MUATANBIAYAONGKOSANGKUTAN', tipe: 'Int (ID Biaya)', efek: 'ID komponen Biaya Ongkos Angkutan / Trucking Muat untuk perhitungan diskon & tarif.' },
+      { key: 'PROSPEKBARU', tipe: 'Bit ("0" / "1")', efek: 'Menentukan alur Prospek Shipper Baru (wajib Kode Prospek & koneksi transaksi standar vs pusat).' },
+      { key: 'TAMPILCETAKSIMPANESTIMASIBIAYA', tipe: 'Bit ("0" / "1")', efek: 'Jika "1", setelah simpan Estimasi Biaya berhasil langsung membuka dialog FrmEstimasiBiaya_Report.' },
+      { key: 'DRIVEPDFOTOMATIS', tipe: 'String (Path/Drive)', efek: 'Lokasi drive penyimpanan PDF otomatis jika flag user SIMPANPDFOTOMATIS = "1".' }
+    ];
+
+    const ACCESS_FLAGS = [
+      { key: 'ADJUSTOMSETGANTUNG', desc: 'Menu Adjust Omset Gantung & List Approval Adjust' },
+      { key: 'KETERANGANPEMUTIHAN', desc: 'Menu Master Keterangan Pemutihan' },
+      { key: 'MASTERSHIPPER', desc: 'Menu Master Shipper, Master Shipper Prospek, & Eksport Master Shipper' },
+      { key: 'UBAHDATASHIPPERPROSPEK', desc: 'Izin mengubah data Shipper Prospek pada FrmEstimasiBiaya_EntryShipperProspek' },
+      { key: 'AKTIFSHIPPERESTIMASI', desc: 'Menu Aktif/Non-Aktifkan Shipper Estimasi' },
+      { key: 'LISTTOP14HARIKIRIM', desc: 'Menu List Kirim TOP 14 Hari' },
+      { key: 'EstimasiRekapShipper', desc: 'Menu Rekap Shipper Estimasi' },
+      { key: 'APPROVALPENAWARANHARGA', desc: 'Menu Approval Penawaran Harga' },
+      { key: 'APPROVALCETAKULANGPW', desc: 'Menu Approval Cetak Ulang Penawaran Harga' },
+      { key: 'MASTERMARKETINGWEB', desc: 'Menu Master Marketing Web & List Shipper Prospek' },
+      { key: 'MASTEROPERASIONALPELABUHAN', desc: 'Menu Master Operasional Pelabuhan' },
+      { key: 'REIMBURSEMENTOMSETGANTUNG', desc: 'Menu Approval Reimbursement Omset Gantung' },
+      { key: 'APPROVALPERMINTAANORDER', desc: 'Menu List Permintaan Approval Order' },
+      { key: 'MASTERCOMODITY', desc: 'Menu Master Comodity' },
+      { key: 'MASTERBIAYALOLO', desc: 'Menu Master Biaya Lolo' },
+      { key: 'APPROVALCROSSINVOICE', desc: 'Menu Approval Cross Estimasi Invoice Tambahan' },
+      { key: 'CHECKHARGAFREIGHT', desc: 'Menu Check Harga Freight Kapal' },
+      { key: 'OPENESTIMASIMARKETING', desc: 'Menu Buka Estimasi (Open Estimasi Marketing)' },
+      { key: 'OPENESTIMASIBIAYANOL', desc: 'Menu Buka Estimasi Tidak Ada Biaya' },
+      { key: 'SURCHARGEFREIGHT', desc: 'Izin kelola Master Surcharge Freight' },
+      { key: 'UBAHLOLODOORINGAGEN', desc: 'Izin ubah Master Lolo Dooring Agen' },
+      { key: 'PROSESINVOICE0', desc: 'Izin tombol Proses Invoice 0 pada frmEstimasiBiaya_RincianInvoice' },
+      { key: 'SIMPANPDFOTOMATIS', desc: 'Aktifkan cek drive & simpan PDF otomatis ke DRIVEPDFOTOMATIS' }
+    ];
+
+    const SP_VALIDATIONS = [
+      { group: 'Simpan & Hapus Estimasi Biaya', sp: 'usp_DelTEstMarketing & usp_InsTEstMarketing & usp_InsTEstMarketingBiaya', msgs: [
+        'Data Telah Tutup Buku Sampai Tanggal ...',
+        'Data Telah diApproved Pusat. Perubahan data tidak dapat dilakukan lagi',
+        'Data Telah terbit Invoice. Perubahan data tidak dapat dilakukan lagi',
+        'Data Telah ada Entry Biaya. Penghapusan data tidak dapat dilakukan lagi',
+        'Shipper ..., Nomor ini ... tidak terdaftar di WA, Harap update Master Shipper',
+        'Ukuran Container Beda Dengan Orderan',
+        'Pelayaran Ini wajib menggunakan Biaya Opp Tambahan (SBY)'
+      ]},
+      { group: 'Validasi Kelayakan Edit & Buka Form', sp: 'usp_GetDataTEstMarketingByValidasiEstimasiBiaya & SearchJobEstimasi', msgs: [
+        'Belum Entry Estimasi Harap Estimasi Dari Menu Entry',
+        'Belum ada estimasi Fee Marketing Hubungi Kacab',
+        'Data Tidak Bisa Edit, Biaya Yang Kurang Estimasi Harap Buat Biaya Extra',
+        'Proses Tidak Bisa Dilanjutkan Data Sudah 2 / 3 / 5 Hari'
+      ]},
+      { group: 'Adjust Omset Gantung', sp: 'usp_InsTAdjustOmsetGantungJson', msgs: [
+        'Untuk Proses Adjust Omset Gantung Bulan ... Marketing ... Hari ini sudah di proses, Hubungi Kacab untuk proses kembali',
+        'Untuk Proses Adjust Omset Gantung Bulan ... Marketing ... Sudah 3 kali proses, Harap Buat Invoice Pemutihan Terhadap Yang Gantung'
+      ]},
+      { group: 'Penawaran Harga & Keterangan Pemutihan', sp: 'usp_GETDataApprovalPenawaranHarga & usp_UpdKeteranganPemutihan', msgs: [
+        'Proses Tidak Bisa Dilanjutkan karena Sudah Approval',
+        'Proses Tidak Bisa Dilanjutkan karena Sudah Cetak',
+        'Tidak boleh Edit/Hapus Proses Tidak Bisa Dilanjutkan',
+        'Keterangan Sudah Ada , Keterangan Tidak Boleh Sama'
+      ]},
+      { group: 'Shipper Prospek & Pindah Tanggal Invoice', sp: 'usp_DelMShipperProspek & usp_UptTEstMarketingTambahanPindahTanggal', msgs: [
+        'Tidak Bisa Hapus Karena Shipper Prospek sudah jadi Shipper / Dari Cabang',
+        'No Bukti Merupakan Dari Estimasi / Sudah Ditarik Di Invoice / Sudah Approval Pusat, Proses Tidak Bisa DIlanjutkan',
+        'Proses Tidak Bisa DIlanjutkan karena tgl harus > dari Tutup Buku',
+        'Data Invoice Harus CetaK >= Tgl Order, Proses tidak Bisa DIlanjutkan'
+      ]},
+      { group: 'Combo & List (Batas Rentang Waktu)', sp: 'usp_GetComboTEstMarketingRincianShipper / RincianTujuan', msgs: [
+        'Hanya boleh tarik data untuk jarak waktu 1 bulan'
+      ]}
+    ];
+
+    // State & Persistence
+    const STORAGE_KEY = 'eb_porting_checked_v1';
+    let checkedMap = {};
+    try { checkedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+
+    function saveChecked() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap)); } catch {}
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = RULES.length;
+      const done = RULES.filter(r => checkedMap[r.id]).length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-done').textContent = Math.round((done / total) * 100) + '%';
+    }
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function setTab(name) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === name;
+        b.className = 'tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ' +
+          (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]');
+      });
+      tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+    }
+    tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    setTab('blueprint');
+
+    // Tab 1: Flow Steps
+    let activeFlow = FLOW_STEPS[0].id;
+    function renderFlow() {
+      const wrap = document.getElementById('flow-steps');
+      wrap.innerHTML = FLOW_STEPS.map(s => {
+        const active = s.id === activeFlow;
+        return `<button data-flow="${s.id}" class="text-left p-3 rounded-lg border transition-colors ${active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--card-border)] hover:border-[var(--border)]'}">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold ${active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${s.badge}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-semibold">${s.step}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${s.desc}</div>
+        </button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { activeFlow = btn.dataset.flow; renderFlow(); }));
+
+      const cur = FLOW_STEPS.find(s => s.id === activeFlow);
+      document.getElementById('flow-detail').innerHTML = `
+        <div class="font-semibold text-sm">${cur.step}</div>
+        <ul class="list-disc pl-5 space-y-1 text-xs">${cur.points.map(p => `<li>${p}</li>`).join('')}</ul>
+        <div class="pt-2 mt-2 border-t border-[var(--border)] text-xs">
+          <span class="font-semibold text-[var(--primary)]">Rekomendasi Porting Web:</span>
+          <span class="text-[var(--muted-foreground)]">${cur.webNote}</span>
+        </div>`;
+    }
+    renderFlow();
+
+    // Tab 1: Cascade Explorer
+    let activeCascade = Object.keys(CASCADES)[0];
+    function renderCascade() {
+      const btns = document.getElementById('cascade-buttons');
+      btns.innerHTML = Object.keys(CASCADES).map(k => {
+        const active = k === activeCascade;
+        return `<button data-cas="${k}" class="px-2.5 py-1 text-xs rounded-md border transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--content)] border-[var(--card-border)] text-[var(--foreground)]'}">${k}</button>`;
+      }).join('');
+      btns.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeCascade = b.dataset.cas; renderCascade(); }));
+      const c = CASCADES[activeCascade];
+      document.getElementById('cascade-detail').innerHTML = `
+        <div class="font-mono text-xs text-[var(--primary)]">${c.trigger}</div>
+        <ul class="list-disc pl-5 space-y-1 text-xs">${c.effects.map(e => `<li>${e}</li>`).join('')}</ul>`;
+    }
+    renderCascade();
+
+    // Tab 2: Rules Filter & List
+    const modSel = document.getElementById('filter-modul');
+    const katSel = document.getElementById('filter-kategori');
+    const cabSel = document.getElementById('filter-cabang');
+    const searchInput = document.getElementById('rule-search');
+
+    [...new Set(RULES.map(r => r.modul))].forEach(m => modSel.insertAdjacentHTML('beforeend', `<option value="${m}">${m}</option>`));
+    [...new Set(RULES.map(r => r.kategori))].forEach(k => katSel.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+
+    function badgeClass(kat) {
+      if (kat.includes('Akses') || kat.includes('Approval')) return 'border-[var(--primary)] text-[var(--primary)]';
+      if (kat.includes('Deadlock') || kat.includes('Performa')) return 'border-[var(--error)] text-[var(--error)]';
+      if (kat.includes('Server')) return 'border-[var(--warning)] text-[var(--warning)]';
+      if (kat.includes('Cabang') || kat.includes('Parameter')) return 'border-[var(--accent)] text-[var(--accent)]';
+      return 'border-[var(--border)] text-[var(--muted-foreground)]';
+    }
+
+    function renderRules() {
+      const q = searchInput.value.trim().toLowerCase();
+      const fm = modSel.value;
+      const fk = katSel.value;
+      const fc = cabSel.value;
+      const filtered = RULES.filter(r => {
+        if (fm && r.modul !== fm) return false;
+        if (fk && r.kategori !== fk) return false;
+        if (fc && !r.cabang.includes(fc) && r.cabang !== 'Semua') return false;
+        if (q) {
+          const hay = `${r.id} ${r.modul} ${r.pemicu} ${r.kategori} ${r.aturan} ${r.pesan} ${r.terkait} ${r.sumber} ${r.porting}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('rule-count-label').textContent = `Menampilkan ${filtered.length} dari ${RULES.length} aturan`;
+      const list = document.getElementById('rules-list');
+      list.innerHTML = filtered.map(r => {
+        const isDone = !!checkedMap[r.id];
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-2 ${isDone ? 'opacity-75' : ''}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="checkbox" data-id="${r.id}" class="rule-chk w-4 h-4 accent-[var(--primary)] cursor-pointer" ${isDone ? 'checked' : ''} />
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">${r.id}</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">${r.modul} • ${r.pemicu}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs px-2 py-0.5 rounded border ${badgeClass(r.kategori)}">${r.kategori}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">Cabang: ${r.cabang}</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed">${r.aturan}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div><span class="text-[var(--muted-foreground)]">Pesan Asli:</span> <span class="font-medium">${r.pesan}</span></div>
+            <div><span class="text-[var(--muted-foreground)]">Terkait:</span> <code class="text-[var(--code-foreground)]">${r.terkait}</code></div>
+            <div><span class="text-[var(--muted-foreground)]">Sumber VB:</span> <code class="text-[var(--code-foreground)]">${r.sumber}</code></div>
+            <div><span class="text-[var(--primary)] font-medium">Porting Web:</span> <span>${r.porting}</span></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.rule-chk').forEach(chk => {
+        chk.addEventListener('change', e => {
+          checkedMap[e.target.dataset.id] = e.target.checked;
+          saveChecked();
+          renderRules();
+        });
+      });
+    }
+
+    [modSel, katSel, cabSel].forEach(el => el.addEventListener('change', renderRules));
+    searchInput.addEventListener('input', renderRules);
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ rules: RULES, params: PARAMS, accessFlags: ACCESS_FLAGS, spValidations: SP_VALIDATIONS }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'estimasi-biaya-rules-blueprint.json';
+      a.click();
+    });
+    renderRules();
+    updateStats();
+
+    // Tab 3: Params Table
+    document.getElementById('params-table').innerHTML = `
+      <table class="w-full text-xs border-collapse">
+        <thead><tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+          <th class="py-2 pr-3">Nama Parameter</th><th class="py-2 px-3">Tipe</th><th class="py-2 pl-3">Efek di Aplikasi</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[var(--card-border)]">
+          ${PARAMS.map(p => `<tr>
+            <td class="py-2 pr-3 font-mono font-semibold text-[var(--primary)] whitespace-nowrap">${p.key}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-[var(--muted-foreground)]">${p.tipe}</td>
+            <td class="py-2 pl-3">${p.efek}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    // Tab 4: Access List
+    const accSearch = document.getElementById('access-search');
+    function renderAccess() {
+      const q = accSearch.value.trim().toLowerCase();
+      const items = ACCESS_FLAGS.filter(a => !q || a.key.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+      document.getElementById('access-list').innerHTML = items.map(a => `
+        <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <div class="font-mono font-semibold text-[var(--primary)] break-all">${a.key}</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">${a.desc}</div>
+        </div>`).join('');
+    }
+    accSearch.addEventListener('input', renderAccess);
+    renderAccess();
+
+    // Tab 5: SP List
+    const spSearch = document.getElementById('sp-search');
+    function renderSP() {
+      const q = spSearch.value.trim().toLowerCase();
+      const items = SP_VALIDATIONS.filter(g => !q || g.group.toLowerCase().includes(q) || g.sp.toLowerCase().includes(q) || g.msgs.some(m => m.toLowerCase().includes(q)));
+      document.getElementById('sp-list').innerHTML = items.map(g => `
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-semibold">${g.group}</span>
+            <code class="text-xs text-[var(--primary)]">${g.sp}</code>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-xs">
+            ${g.msgs.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+        </div>`).join('');
+    }
+    spSearch.addEventListener('input', renderSP);
+    renderSP();
+  </script>
+</body>
+</html>
