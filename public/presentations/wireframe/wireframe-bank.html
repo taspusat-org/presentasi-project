@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe UI — Master Bank (bank / vbank)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --soft: #f8fafc;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --blue: #2563eb;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    code, .mono { font-family: Consolas, 'Cascadia Mono', ui-monospace, monospace; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+    .hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .pill { font: 600 11.5px Consolas, monospace; padding: 2px 9px; border-radius: 99px; background: #e2e8f0; color: #334155; }
+    .pill.teal { background: #ccfbf1; color: #0f766e; }
+    .pill.blue { background: #dbeafe; color: #1d4ed8; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #0f2a3d; }
+    .sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(84px, 1fr)); gap: 8px; }
+    .kpi { background: var(--soft); border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center; }
+    .kpi b { display: block; font-size: 18px; color: var(--primary); }
+    .kpi span { font-size: 11px; color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+    .tab { border: 1px solid var(--line); background: var(--soft); color: #334155; font: 600 12.5px 'Segoe UI', sans-serif; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
+    .tab:hover { border-color: var(--primary); color: var(--primary); }
+    .tab.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.on { display: flex; }
+
+    /* Wireframe Window Chrome (mengikuti tampilan aktual emkl.transporindo.com/dashboard/bank) */
+    .wf-win { border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 8px 22px rgba(15,23,42,.07); }
+    .wf-appbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+    .wf-app-l { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #0f172a; letter-spacing: .02em; }
+    .wf-app-r { display: flex; align-items: center; gap: 10px; color: #64748b; font-size: 10.5px; }
+    .wf-crumb { padding: 6px 14px; font: 700 10.5px 'Segoe UI', sans-serif; color: #2563eb; background: #f8fafc; border-bottom: 1px solid #e2e8f0; letter-spacing: .03em; }
+    .wf-crumb span { color: #64748b; font-weight: 600; }
+    .wf-searchbar { background: #e8eff8; border-bottom: 1px solid #cbd5e1; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .wf-search-l { display: flex; align-items: center; gap: 8px; font: 700 11px 'Segoe UI', sans-serif; color: #1e293b; }
+    .wf-search-l input { width: 170px; height: 28px; border: 1px solid #cbd5e1; border-radius: 3px; background: #fff; padding: 0 8px; font-size: 11px; text-transform: uppercase; }
+    .wf-search-r { display: flex; align-items: center; gap: 6px; }
+    .wf-search-r select { height: 28px; border: 1px solid #cbd5e1; border-radius: 3px; background: #fff; padding: 0 8px; font-size: 11px; font-weight: 600; color: #334155; }
+    .wf-gear { width: 28px; height: 28px; border: 1px solid #cbd5e1; border-radius: 3px; background: #fff; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Grid Table + Inline Filter Row */
+    .grid-wrap { overflow-x: auto; }
+    table.wf-grid { width: 100%; border-collapse: collapse; font-size: 11px; }
+    table.wf-grid thead tr.hdr-row th { background: #f1f5f9; color: #1e293b; font: 700 10.5px 'Segoe UI', sans-serif; text-transform: uppercase; padding: 7px 8px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    table.wf-grid thead tr.flt-row th { background: #f8fafc; padding: 4px 5px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; }
+    table.wf-grid thead tr.flt-row input:not([type="checkbox"]), table.wf-grid thead tr.flt-row select { width: 100%; min-width: 68px; height: 24px; border: 1px solid #cbd5e1; border-radius: 3px; background: #fff; padding: 0 6px; font-size: 10.5px; }
+    table.wf-grid input[type="checkbox"] { width: 14px; height: 14px; margin: 0; vertical-align: middle; }
+    table.wf-grid td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; white-space: nowrap; }
+    table.wf-grid tbody tr { cursor: pointer; }
+    table.wf-grid tbody tr:hover td { background: #f8fafc; }
+    table.wf-grid tbody tr.sel td { background: #fde68a; }
+    .clr-flt { border: 0; background: #ef4444; color: #fff; width: 20px; height: 20px; border-radius: 3px; font: 700 11px/1 sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font: 700 10px 'Segoe UI', sans-serif; color: #fff; min-width: 22px; text-align: center; }
+    .wf-bottombar { padding: 8px 12px; background: #e8eff8; border-top: 1px solid #cbd5e1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .wf-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .gbtn { height: 28px; padding: 0 11px; border: 0; border-radius: 3px; font: 700 10.5px 'Segoe UI', sans-serif; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-transform: uppercase; }
+    .gbtn.add { background: #2563eb; }
+    .gbtn.edit { background: #eab308; color: #0f172a; }
+    .gbtn.del { background: #dc2626; }
+    .gbtn.view { background: #f97316; }
+    .gbtn.prt { background: #06b6d4; }
+    .gbtn:disabled { opacity: .45; cursor: not-allowed; }
+    .wf-view-cnt { font: 700 10.5px 'Segoe UI', sans-serif; color: #334155; }
+    .wbtn { font: 600 12px 'Segoe UI', sans-serif; padding: 6px 11px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .wbtn:hover { background: #f1f5f9; }
+
+    /* Modal Form Wireframe (mengikuti tampilan aktual ADD BANK di aplikasi) */
+    .modal-shell { border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; overflow: hidden; box-shadow: 0 10px 26px rgba(15,23,42,.08); }
+    .modal-hdr { background: #e0ecff; color: #0f172a; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; }
+    .modal-hdr h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+    .modal-x { background: #ef4444; color: #fff; border: 0; border-radius: 3px; width: 20px; height: 20px; font: 700 12px/1 sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .modal-x:hover { background: #dc2626; }
+    .modal-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .form-rows { display: flex; flex-direction: column; gap: 8px; }
+    .frow { display: grid; grid-template-columns: 210px 1fr; align-items: start; gap: 12px; }
+    @media (max-width: 780px) { .frow, .kpis { grid-template-columns: 1fr; gap: 4px; } }
+    .frow-lbl { font: 700 10.5px/30px 'Segoe UI', sans-serif; color: #1e293b; text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; }
+    .req { color: var(--danger); margin-left: 2px; }
+    .frow-ctrl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .ctrl-box { display: flex; align-items: stretch; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; overflow: hidden; height: 30px; }
+    .ctrl-box:focus-within { border-color: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }
+    .ctrl-box.focus-cream input { background: #fefce8; }
+    .ctrl-box input, .ctrl-box select { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 10px; font-size: 12px; background: transparent; color: var(--ink); appearance: none; -webkit-appearance: none; }
+    .ctrl-box.err-in { border-color: var(--danger); background: #fef2f2; }
+    .err-msg { font-size: 11px; color: var(--danger); font-weight: 600; display: none; }
+    .err-msg.on { display: block; }
+    .lk-clr { border: 0; background: transparent; color: #dc2626; font: 700 13px/1 sans-serif; width: 26px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .lk-clr:hover { background: #fef2f2; }
+    .lk-chev { border: 0; border-left: 1px solid #cbd5e1; background: #e0ecff; color: #1e40af; font: 700 12px/1 sans-serif; width: 28px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .lk-chev:hover { background: #bfdbfe; }
+    .modal-ftr { padding: 12px 16px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ftr-left { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .abtn { height: 30px; padding: 0 12px; border-radius: 4px; font: 700 11px 'Segoe UI', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; text-transform: uppercase; }
+    .abtn.save { background: #2563eb; color: #fff; }
+    .abtn.save:hover { background: #1d4ed8; }
+    .abtn.saveadd { background: #16a34a; color: #fff; }
+    .abtn.saveadd:hover { background: #15803d; }
+    .abtn.cancel { background: #fff; border-color: #60a5fa; color: #2563eb; }
+    .abtn.cancel:hover { background: #eff6ff; }
+    .sim-banner { padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: none; }
+    .sim-banner.ok { display: block; background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .sim-banner.err { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    /* Spec Table */
+    table.spec { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.spec th { background: #f1f5f9; padding: 8px 10px; border-bottom: 1.5px solid #cbd5e1; text-align: left; font-size: 11px; text-transform: uppercase; color: #475569; }
+    table.spec td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    .note-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #1e3a8a; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="hdr">
+        <div>
+          <div class="pills">
+            <span class="pill teal">MASTER DATA · ACCOUNTING</span>
+            <span class="pill mono">Tabel: bank</span>
+            <span class="pill mono">View: vbank</span>
+            <span class="pill blue">Jira: EMKL-8 (In Review)</span>
+          </div>
+          <h1>Wireframe UI — Master Rekening Kas &amp; Bank (<code>bank</code>)</h1>
+          <p class="sub">Acuan tata letak Grid Utama, Form Modal Tambah/Edit, Lookup COA &amp; Parameter, serta Validasi Zod (<code>CreateBankSchema</code>) untuk frontend Next.js.</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><b>19</b><span>Kolom Tabel</span></div>
+          <div class="kpi"><b>7</b><span>Format Bukti</span></div>
+          <div class="kpi"><b>5</b><span>Baris di DB</span></div>
+          <div class="kpi"><b>3</b><span>Status Parameter</span></div>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab on" data-t="grid">1. Wireframe Grid Utama (vbank)</button>
+        <button class="tab" data-t="form">2. Wireframe Form Modal (Tambah / Edit)</button>
+        <button class="tab" data-t="spec">3. Pemetaan Field, Validasi &amp; Endpoint</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: WIREFRAME GRID UTAMA (mengikuti tampilan aktual emkl.transporindo.com/dashboard/bank) -->
+    <section id="p-grid" class="panel on">
+      <div class="wf-win">
+        <div class="wf-appbar">
+          <div class="wf-app-l"><span>☰</span><span>|</span><span>🚢 TAS EMKL SYSTEM</span></div>
+          <div class="wf-app-r"><span>YOUR IP ADDRESS: (192.168.3.17)</span><span>☀️</span><span>👤</span></div>
+        </div>
+        <div class="wf-crumb">DASHBOARD / <span>BANK</span></div>
+
+        <div class="wf-searchbar">
+          <div class="wf-search-l">
+            <span>SEARCH:</span>
+            <input id="g-q" type="search" placeholder="TYPE TO SEARCH..." />
+          </div>
+          <div class="wf-search-r">
+            <select id="g-rows"><option>ALL ROWS</option><option>50 ROWS</option></select>
+            <button type="button" class="wf-gear" title="Pengaturan Kolom">⚙️</button>
+          </div>
+        </div>
+
+        <div class="grid-wrap">
+          <table class="wf-grid">
+            <thead>
+              <tr class="hdr-row">
+                <th>NO.</th>
+                <th><input type="checkbox" disabled /></th>
+                <th>NAMA ↕</th>
+                <th>KETERANGAN ↕</th>
+                <th>COA ↕</th>
+                <th>COA GANTUNG ↕</th>
+                <th>STATUS BANK ↕</th>
+                <th>STATUS AKTIF ↕</th>
+                <th>STATUS DEFAULT ↕</th>
+                <th>FORMAT PENERIMAAN ↕</th>
+                <th>FORMAT PENGELUARAN ↕</th>
+                <th>FORMAT PENERIMAAN GANTUNG ↕</th>
+                <th>FORMAT PENGELUARAN GANTUNG ↕</th>
+                <th>FORMAT PENCAIRAN ↕</th>
+                <th>FORMAT REKAP PENERIMAAN ↕</th>
+                <th>FORMAT REKAP PENGELUARAN ↕</th>
+                <th>MODIFIED BY ↕</th>
+                <th>CREATED AT ↕</th>
+                <th>UPDATED AT ↕</th>
+              </tr>
+              <tr class="flt-row">
+                <th style="text-align:center;"><button type="button" class="clr-flt" id="g-clr" title="Reset Filter">✕</button></th>
+                <th><input type="checkbox" disabled /></th>
+                <th><input id="fc-nama" type="text" /></th>
+                <th><input id="fc-ket" type="text" /></th>
+                <th><input id="fc-coa" type="text" /></th>
+                <th><input id="fc-coag" type="text" /></th>
+                <th><select id="g-jenis"><option value="">ALL</option><option value="BANK">BANK</option><option value="KAS">KAS</option></select></th>
+                <th><select id="g-aktif"><option value="">ALL</option><option value="AKTIF">AKTIF</option><option value="NON AKTIF">NON AKTIF</option></select></th>
+                <th><select id="g-def"><option value="">ALL</option><option value="YA">YA</option><option value="TIDAK">TIDAK</option></select></th>
+                <th><input id="fc-fpn" type="text" /></th>
+                <th><input id="fc-fpg" type="text" /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+                <th><input type="text" disabled /></th>
+              </tr>
+            </thead>
+            <tbody id="g-body"></tbody>
+          </table>
+        </div>
+
+        <div class="wf-bottombar">
+          <div class="wf-actions">
+            <button class="gbtn add" id="btn-add">+ ADD</button>
+            <button class="gbtn edit" id="btn-edit" disabled>✏️ EDIT</button>
+            <button class="gbtn del" id="btn-del" disabled>🗑️ DELETE</button>
+            <button class="gbtn view" id="btn-view" disabled>👁️ VIEW</button>
+            <button class="gbtn prt" id="btn-prt">🖨️ PRINT</button>
+          </div>
+          <span class="wf-view-cnt" id="g-info">VIEW 1 - 5 OF 5</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WIREFRAME FORM MODAL (Sesuai layout ADD BANK aktual) -->
+    <section id="p-form" class="panel">
+      <div class="modal-shell">
+        <div class="modal-hdr">
+          <h2 id="f-title">ADD BANK</h2>
+          <button type="button" class="modal-x" id="btn-x-form" title="Tutup">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="f-banner" class="sim-banner"></div>
+          <div class="form-rows">
+            <div class="frow">
+              <div class="frow-lbl">NAMA <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box focus-cream" id="box-nama"><input id="f-nama" type="text" placeholder="" /></div>
+                <div id="e-nama" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">KETERANGAN <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-ket"><input id="f-ket" type="text" placeholder="" /></div>
+                <div id="e-ket" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">COA</div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-coa">
+                  <select id="f-coa">
+                    <option value=""></option>
+                    <option value="1100-1001">1100-1001 · Kas Fisik - Pusat</option>
+                    <option value="1100-1004">1100-1004 · Kas Fisik - Sby</option>
+                    <option value="1100-4404">1100-4404 · MAN 1400074888893</option>
+                    <option value="2020">2020 · Hutang Usaha / BCAS</option>
+                  </select>
+                  <button type="button" class="lk-clr" data-clr="f-coa" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup akunpusat">⌄</button>
+                </div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">COA GANTUNG</div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-coag">
+                  <select id="f-coag">
+                    <option value=""></option>
+                    <option value="1100-1001">1100-1001 · Kas Fisik - Pusat</option>
+                    <option value="1100-1004">1100-1004 · Kas Fisik - Sby</option>
+                    <option value="1100-4404">1100-4404 · MAN 1400074888893</option>
+                    <option value="TES2">TES2 · Akun Gantung Uji</option>
+                  </select>
+                  <button type="button" class="lk-clr" data-clr="f-coag" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup akunpusat">⌄</button>
+                </div>
+                <div id="e-coag" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">STATUS BANK <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-sbank">
+                  <select id="f-sbank">
+                    <option value=""></option>
+                    <option value="BANK">BANK</option>
+                    <option value="KAS">KAS</option>
+                  </select>
+                  <button type="button" class="lk-clr" data-clr="f-sbank" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-sbank" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">STATUS AKTIF <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-saktif">
+                  <select id="f-saktif">
+                    <option value=""></option>
+                    <option value="AKTIF">AKTIF</option>
+                    <option value="NON AKTIF">NON AKTIF</option>
+                  </select>
+                  <button type="button" class="lk-clr" data-clr="f-saktif" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-saktif" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">STATUS DEFAULT <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-sdef">
+                  <select id="f-sdef">
+                    <option value=""></option>
+                    <option value="YA">YA</option>
+                    <option value="TIDAK">TIDAK</option>
+                  </select>
+                  <button type="button" class="lk-clr" data-clr="f-sdef" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-sdef" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT PENERIMAAN <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-fpn">
+                  <input id="f-fpn" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-fpn" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-fpn" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT PENGELUARAN <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-fpg">
+                  <input id="f-fpg" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-fpg" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-fpg" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT PENERIMAAN GANTUNG <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-fpng">
+                  <input id="f-fpng" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-fpng" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-fpng" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT PENGELUARAN GANTUNG <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-fpgg">
+                  <input id="f-fpgg" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-fpgg" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-fpgg" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT PENCAIRAN <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-fpc">
+                  <input id="f-fpc" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-fpc" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-fpc" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT REKAP PENERIMAAN <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-frpn">
+                  <input id="f-frpn" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-frpn" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-frpn" class="err-msg"></div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="frow-lbl">FORMAT REKAP PENGELUARAN <span class="req">*</span></div>
+              <div class="frow-ctrl">
+                <div class="ctrl-box" id="box-frpg">
+                  <input id="f-frpg" type="text" placeholder="" />
+                  <button type="button" class="lk-clr" data-clr="f-frpg" title="Kosongkan">⊗</button>
+                  <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+                </div>
+                <div id="e-frpg" class="err-msg"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-ftr">
+          <div class="ftr-left">
+            <button type="button" class="abtn save" id="btn-save-form">💾 SAVE</button>
+            <button type="button" class="abtn saveadd" id="btn-save-add">💾 SAVE &amp; ADD</button>
+            <button type="button" class="abtn cancel" id="btn-cancel-form">✕ CANCEL</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="wbtn" id="btn-test-err">⚠️ Simulasikan COA Sama</button>
+            <button type="button" class="wbtn" id="btn-reset-form">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SPESIFIKASI FIELD & ENDPOINT -->
+    <section id="p-spec" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:16px;">Pemetaan Field Tabel <code>bank</code> &amp; View <code>vbank</code></h2>
+        <div class="grid-wrap">
+          <table class="spec">
+            <thead>
+              <tr><th>Kolom DB</th><th>Tipe</th><th>Komponen UI</th><th>Validasi (<code>CreateBankSchema</code>)</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>text (PK)</td><td>Hidden / Row Key</td><td>Auto UUIDv7 (<code>&lt;cabang&gt;-UUIDv7</code>)</td><td>Primary key rekening kas/bank</td></tr>
+              <tr><td><code>nama</code></td><td>text</td><td>Text Input (Uppercase)</td><td><b>Wajib</b>, maks 100 karakter, unik (case-insensitive)</td><td>Nama singkat bank/kas (mis. <code>BCAS</code>, <code>MAN</code>, <code>KAS EMKL</code>)</td></tr>
+              <tr><td><code>keterangan</code></td><td>text</td><td>Text Input (Uppercase)</td><td><b>Wajib</b></td><td>Deskripsi lengkap rekening / nomor rekening</td></tr>
+              <tr><td><code>coa</code></td><td>text</td><td>Lookup <code>akunpusat</code></td><td>Opsional (nullable)</td><td>Kode perkiraan akuntansi utama (tampil <code>keterangancoa</code> di <code>vbank</code>)</td></tr>
+              <tr><td><code>coagantung</code></td><td>text</td><td>Lookup <code>akunpusat</code></td><td>Opsional; <b>tidak boleh sama dengan <code>coa</code></b></td><td>Kode perkiraan untuk kas/bank gantung (<code>keterangancoagantung</code>)</td></tr>
+              <tr><td><code>statusbank</code></td><td>text</td><td>Lookup Parameter (<code>STATUS BANK</code>)</td><td><b>Wajib</b></td><td>Klasifikasi <code>BANK</code> atau <code>KAS</code> (tampil badge <code>statusbank_text</code>)</td></tr>
+              <tr><td><code>statusaktif</code></td><td>text</td><td>Lookup Parameter (<code>STATUS AKTIF</code>)</td><td><b>Wajib</b></td><td><code>AKTIF</code> / <code>NON AKTIF</code> (tampil badge <code>text</code> + warna <code>memo</code>)</td></tr>
+              <tr><td><code>statusdefault</code></td><td>text</td><td>Lookup Parameter (<code>STATUS NILAI</code>)</td><td><b>Wajib</b></td><td>Penanda rekening default (<code>YA</code> / <code>TIDAK</code>)</td></tr>
+              <tr><td><code>formatpenerimaan</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti penerimaan kas/bank (<code>formatpenerimaantext</code>)</td></tr>
+              <tr><td><code>formatpengeluaran</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti pengeluaran kas/bank (<code>formatpengeluarantext</code>)</td></tr>
+              <tr><td><code>formatpenerimaangantung</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti penerimaan gantung (<code>formatpenerimaangantungtext</code>)</td></tr>
+              <tr><td><code>formatpengeluarangantung</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti pengeluaran gantung (<code>formatpengeluarangantungtext</code>)</td></tr>
+              <tr><td><code>formatpencairan</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti pencairan giro (<code>formatpencairantext</code>)</td></tr>
+              <tr><td><code>formatrekappenerimaan</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti rekap penerimaan (<code>formatrekappenerimaantext</code>)</td></tr>
+              <tr><td><code>formatrekappengeluaran</code></td><td>text</td><td>Lookup Parameter Format</td><td><b>Wajib</b></td><td>Template nomor bukti rekap pengeluaran (<code>formatrekappengeluarantext</code>)</td></tr>
+              <tr><td><code>info, modifiedby, created_at, updated_at</code></td><td>text / timestamp</td><td>Audit Footer (Read-only)</td><td>Otomatis oleh backend</td><td>Jejak audit &amp; <code>logtrail</code> saat simpan/ubah/hapus</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:16px;">Endpoint Backend (<code>bank.controller.ts</code>) &amp; Hak Akses (ACL)</h2>
+        <table class="spec">
+          <thead><tr><th>Aksi UI</th><th>HTTP Method &amp; Endpoint</th><th>Catatan Perilaku</th></tr></thead>
+          <tbody>
+            <tr><td>Load Grid &amp; Filter</td><td><code>GET /bank</code></td><td>Membaca view <code>vbank</code> dengan pagination, sorting, search, dan column filters</td></tr>
+            <tr><td>Tambah Data</td><td><code>POST /bank</code></td><td>Validasi <code>CreateBankSchema</code> + <code>withUuidV7</code> + hitung posisi halaman baris baru</td></tr>
+            <tr><td>Ubah Data</td><td><code>PATCH /bank/:id</code></td><td>Kunci edit lewat tabel <code>locks</code> sebelum buka modal; cek duplikat kecuali ID sendiri</td></tr>
+            <tr><td>Hapus Data</td><td><code>DELETE /bank/:id</code></td><td>Konfirmasi hapus + catat ke <code>logtrail</code></td></tr>
+            <tr><td>Export / Cetak</td><td><code>GET /bank/export</code></td><td>Ekspor Excel (<code>exceljs</code>) seluruh data terfilter dari <code>vbank</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = [
+      { id: '02-B0D29E01-B56B-F879-994C-35B7364D9CDB', nama: 'KAS EMKL', ket: 'KAS EMKL', coa: '1100-1004', kcoa: 'Kas Fisik - Sby', coag: '', jenis: 'KAS', aktif: 'AKTIF', def: 'YA', fpn: '#KME #9999#/#R#/#Y', fpg: '#KBE #9999#/#R#/#Y', fpng: '#KGE #9999#/#R#/#Y', fpgg: '#PKGE #9999#/#R#/#Y', fpc: '#LQBKE-#C# BCA3 #9999#/#R#/#Y', frpn: '#KDE #9999#/#R#/#Y', frpg: '#KKE #9999#/#R#/#Y', mod: 'ADMIN', cat: '28-08-2025 08:29:30', uat: '03-11-2025 06:08:27' },
+      { id: '02-B0D29E01-B56B-B770-BFC1-FB443F448992', nama: 'BCAS', ket: 'BCAS', coa: '2020', kcoa: '—', coag: 'TES2', jenis: 'BANK', aktif: 'AKTIF', def: 'YA', fpn: '#BME-#C# BCAS #9999#/#R#/#Y', fpg: '#BKE-#C# BCAS #9999#/#R#/#Y', fpng: '#BGE-#C# BCAS #9999#/#R#/#Y', fpgg: '#PBGE-#C# BCAS #9999#/#R#/#Y', fpc: '#LQBKE-#C# BCAS #9999#/#R#/#Y', frpn: '#RBME-#C# BCAS #9999#/#R#/#Y', frpg: '#RBKE-#C# BCAS #9999#/#R#/#Y', mod: 'ADMIN', cat: '28-08-2025 08:29:30', uat: '23-11-2026 22:44:53' },
+      { id: '02-B0D29E01-B56B-AD77-B3E8-0A9B8B46804D', nama: 'MAN', ket: 'MANDIRI', coa: '1100-4404', kcoa: 'MAN 1400074888893', coag: '', jenis: 'BANK', aktif: 'AKTIF', def: 'TIDAK', fpn: '#BME-#C# MAN #9999#/#R#/#Y', fpg: '#BKE-#C# MAN #9999#/#R#/#Y', fpng: '#BGE-#C# MAN #9999#/#R#/#Y', fpgg: '#PBGE-#C# MAN #9999#/#R#/#Y', fpc: '#LQBKE-#C# MAN #9999#/#R#/#Y', frpn: '#RBME-#C# MAN #9999#/#R#/#Y', frpg: '#RBKE-#C# MAN #9999#/#R#/#Y', mod: 'lice', cat: '28-08-2025 08:29:30', uat: '28-08-2025 08:29:30' },
+      { id: '02-B0D29E01-B56B-7E7C-83A4-5ACF3244AD54', nama: 'BRI', ket: 'TE', coa: '1100-1001', kcoa: 'Kas Fisik - Pusat', coag: '1100-1004', jenis: 'BANK', aktif: 'AKTIF', def: 'YA', fpn: '#BME-#C# BCA3 #9999#/#R#/#Y', fpg: '#BKE-#C# BCA #9999#/#R#/#Y', fpng: '#BGE-#C# BRI #9999#/#R#/#Y', fpgg: '#PBGE-#C# BRI #9999#/#R#/#Y', fpc: '#LQBKE-#C# BRI #9999#/#R#/#Y', frpn: '#RBME-#C# BCA2 #9999#/#R#/#Y', frpg: '#RBKE-#C# BCA #9999#/#R#/#Y', mod: 'admin', cat: '14-11-2025 09:33:45', uat: '14-11-2025 09:33:45' },
+      { id: '02-01A1EC85-17FE-744A-BECD-B71FF5AB0C01', nama: 'TEST', ket: 'TEST', coa: '', kcoa: '—', coag: '', jenis: 'KAS', aktif: 'AKTIF', def: 'YA', fpn: '#KME #9999#/#R#/#Y', fpg: '#BKE-#C# MAN #9999#/#R#/#Y', fpng: '#BGE-#C# BCAS #9999#/#R#/#Y', fpgg: '#PBGE-#C# BCA #9999#/#R#/#Y', fpc: '#LQBKE-#C# BCA #9999#/#R#/#Y', frpn: '#RBME-#C# BCAS #9999#/#R#/#Y', frpg: '#RBKE-#C# BCA2 #9999#/#R#/#Y', mod: 'ADMIN', cat: '18-11-2026 17:38:27', uat: '23-11-2026 22:38:07' }
+    ];
+
+    let selId = DATA[0].id;
+    const gBody = document.getElementById('g-body');
+    const gQ = document.getElementById('g-q');
+    const gJenis = document.getElementById('g-jenis');
+    const gAktif = document.getElementById('g-aktif');
+    const gDef = document.getElementById('g-def');
+    const fcNama = document.getElementById('fc-nama');
+    const fcKet = document.getElementById('fc-ket');
+    const fcCoa = document.getElementById('fc-coa');
+    const fcCoag = document.getElementById('fc-coag');
+    const fcFpn = document.getElementById('fc-fpn');
+    const fcFpg = document.getElementById('fc-fpg');
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+    }
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.t));
+
+    function renderGrid() {
+      const q = gQ.value.trim().toLowerCase();
+      const j = gJenis.value;
+      const a = gAktif.value;
+      const df = gDef.value;
+      const fn = fcNama.value.trim().toLowerCase();
+      const fk = fcKet.value.trim().toLowerCase();
+      const fc = fcCoa.value.trim().toLowerCase();
+      const fg = fcCoag.value.trim().toLowerCase();
+      const fp1 = fcFpn.value.trim().toLowerCase();
+      const fp2 = fcFpg.value.trim().toLowerCase();
+      const rows = DATA.filter(r => {
+        if (j && r.jenis !== j) return false;
+        if (a && r.aktif !== a) return false;
+        if (df && r.def !== df) return false;
+        if (fn && !r.nama.toLowerCase().includes(fn)) return false;
+        if (fk && !r.ket.toLowerCase().includes(fk)) return false;
+        if (fc && !`${r.coa} ${r.kcoa}`.toLowerCase().includes(fc)) return false;
+        if (fg && !r.coag.toLowerCase().includes(fg)) return false;
+        if (fp1 && !r.fpn.toLowerCase().includes(fp1)) return false;
+        if (fp2 && !r.fpg.toLowerCase().includes(fp2)) return false;
+        if (q && !`${r.nama} ${r.ket} ${r.coa} ${r.kcoa} ${r.coag} ${r.fpn} ${r.fpg}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      gBody.innerHTML = rows.map((r, i) => `
+        <tr data-id="${r.id}" class="${r.id === selId ? 'sel' : ''}">
+          <td>${i + 1}</td>
+          <td><input type="checkbox" ${r.id === selId ? 'checked' : ''} onclick="event.preventDefault()" /></td>
+          <td><b>${r.nama}</b></td>
+          <td>${r.ket}</td>
+          <td>${r.kcoa && r.kcoa !== '—' ? r.kcoa.toUpperCase() : r.coa}</td>
+          <td>${r.coag}</td>
+          <td><span class="badge" style="background:#fd7e14">${r.jenis}</span></td>
+          <td><span class="badge" style="background:${r.aktif === 'AKTIF' ? '#009933' : '#fd7e14'}">${r.aktif === 'AKTIF' ? 'A' : 'NA'}</span></td>
+          <td><span class="badge" style="background:${r.def === 'YA' ? '#009933' : '#fd7e14'}">${r.def === 'YA' ? 'Y' : 'T'}</span></td>
+          <td class="mono">${r.fpn}</td>
+          <td class="mono">${r.fpg}</td>
+          <td class="mono">${r.fpng}</td>
+          <td class="mono">${r.fpgg}</td>
+          <td class="mono">${r.fpc}</td>
+          <td class="mono">${r.frpn}</td>
+          <td class="mono">${r.frpg}</td>
+          <td>${r.mod}</td>
+          <td class="mono">${r.cat}</td>
+          <td class="mono">${r.uat}</td>
+        </tr>`).join('');
+      document.getElementById('g-info').textContent = rows.length ? `VIEW 1 - ${rows.length} OF ${DATA.length}` : `VIEW 0 OF ${DATA.length}`;
+      const hasSel = rows.some(r => r.id === selId);
+      ['btn-edit', 'btn-del', 'btn-view'].forEach(id => document.getElementById(id).disabled = !hasSel);
+    }
+
+    gBody.addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      selId = tr.dataset.id;
+      renderGrid();
+    });
+    gBody.addEventListener('dblclick', e => {
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      selId = tr.dataset.id;
+      loadToForm('EDIT BANK', selId);
+    });
+    [gQ, gJenis, gAktif, gDef, fcNama, fcKet, fcCoa, fcCoag, fcFpn, fcFpg].forEach(el => el.addEventListener('input', renderGrid));
+    document.getElementById('g-clr').onclick = () => {
+      [gQ, gJenis, gAktif, gDef, fcNama, fcKet, fcCoa, fcCoag, fcFpn, fcFpg].forEach(el => el.value = '');
+      renderGrid();
+    };
+
+    function clearErrs() {
+      document.querySelectorAll('.err-msg').forEach(el => { el.classList.remove('on'); el.textContent = ''; });
+      document.querySelectorAll('.err-in').forEach(el => el.classList.remove('err-in'));
+      const b = document.getElementById('f-banner');
+      b.className = 'sim-banner';
+      b.textContent = '';
+    }
+
+    function loadToForm(title, id) {
+      clearErrs();
+      document.getElementById('f-title').textContent = title;
+      const r = DATA.find(x => x.id === id);
+      if (r) {
+        document.getElementById('f-nama').value = r.nama;
+        document.getElementById('f-ket').value = r.ket;
+        document.getElementById('f-sbank').value = r.jenis;
+        document.getElementById('f-saktif').value = r.aktif;
+        document.getElementById('f-sdef').value = r.def;
+        document.getElementById('f-coa').value = r.coa;
+        document.getElementById('f-coag').value = r.coag;
+        document.getElementById('f-fpn').value = r.fpn;
+        document.getElementById('f-fpg').value = r.fpg;
+        document.getElementById('f-fpng').value = r.fpng;
+        document.getElementById('f-fpgg').value = r.fpgg;
+        document.getElementById('f-fpc').value = r.fpc;
+        document.getElementById('f-frpn').value = r.frpn;
+        document.getElementById('f-frpg').value = r.frpg;
+      }
+      switchTab('form');
+    }
+
+    document.getElementById('btn-add').onclick = () => {
+      clearErrs();
+      document.getElementById('f-title').textContent = 'ADD BANK';
+      ['f-nama', 'f-ket', 'f-sbank', 'f-saktif', 'f-sdef', 'f-coa', 'f-coag',
+       'f-fpn', 'f-fpg', 'f-fpng', 'f-fpgg', 'f-fpc', 'f-frpn', 'f-frpg'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      switchTab('form');
+    };
+    document.getElementById('btn-edit').onclick = () => selId && loadToForm('EDIT BANK', selId);
+    document.getElementById('btn-view').onclick = () => selId && loadToForm('VIEW BANK (READ-ONLY)', selId);
+    document.getElementById('btn-del').onclick = () => {
+      const r = DATA.find(x => x.id === selId);
+      if (r) alert(`Simulasi DELETE /bank/${r.id}\nKonfirmasi hapus rekening "${r.nama}" + catat ke logtrail.`);
+    };
+    document.getElementById('btn-prt').onclick = () => window.print();
+    document.getElementById('btn-cancel-form').onclick = () => switchTab('grid');
+    document.getElementById('btn-x-form').onclick = () => switchTab('grid');
+    document.getElementById('btn-reset-form').onclick = () => document.getElementById('btn-add').click();
+    document.querySelectorAll('.lk-clr').forEach(b => {
+      b.onclick = () => { const el = document.getElementById(b.dataset.clr); if (el) el.value = ''; };
+    });
+
+    document.getElementById('btn-test-err').onclick = () => {
+      document.getElementById('f-coa').value = '1100-1004';
+      document.getElementById('f-coag').value = '1100-1004';
+      document.getElementById('btn-save-form').click();
+    };
+
+    function validateAndSave(resetAfter) {
+      clearErrs();
+      const reqs = [
+        ['f-nama', 'box-nama', 'e-nama', 'Nama Wajib Diisi (maks 100 karakter, unik)'],
+        ['f-ket', 'box-ket', 'e-ket', 'KETERANGAN wajib diisi'],
+        ['f-sbank', 'box-sbank', 'e-sbank', 'STATUSBANK wajib dipilih'],
+        ['f-saktif', 'box-saktif', 'e-saktif', 'STATUSAKTIF wajib dipilih'],
+        ['f-sdef', 'box-sdef', 'e-sdef', 'STATUSDEFAULT wajib dipilih'],
+        ['f-fpn', 'box-fpn', 'e-fpn', 'FORMATPENERIMAAN wajib diisi'],
+        ['f-fpg', 'box-fpg', 'e-fpg', 'FORMATPENGELUARAN wajib diisi'],
+        ['f-fpng', 'box-fpng', 'e-fpng', 'FORMATPENERIMAANGANTUNG wajib diisi'],
+        ['f-fpgg', 'box-fpgg', 'e-fpgg', 'FORMATPENGELUARANGANTUNG wajib diisi'],
+        ['f-fpc', 'box-fpc', 'e-fpc', 'FORMATPENCAIRAN wajib diisi'],
+        ['f-frpn', 'box-frpn', 'e-frpn', 'FORMATREKAPPENERIMAAN wajib diisi'],
+        ['f-frpg', 'box-frpg', 'e-frpg', 'FORMATREKAPPENGELUARAN wajib diisi'],
+      ];
+      let ok = true;
+      reqs.forEach(([fid, bid, eid, msg]) => {
+        const el = document.getElementById(fid);
+        if (!el.value.trim()) {
+          ok = false;
+          document.getElementById(bid).classList.add('err-in');
+          const em = document.getElementById(eid);
+          em.textContent = msg;
+          em.classList.add('on');
+        }
+      });
+      const coa = document.getElementById('f-coa').value;
+      const coag = document.getElementById('f-coag').value;
+      if (coa && coag && coa === coag) {
+        ok = false;
+        document.getElementById('box-coag').classList.add('err-in');
+        const em = document.getElementById('e-coag');
+        em.textContent = 'COA dan COA Gantung tidak boleh sama';
+        em.classList.add('on');
+      }
+      const b = document.getElementById('f-banner');
+      if (ok) {
+        b.className = 'sim-banner ok';
+        b.textContent = resetAfter
+          ? '✓ Tersimpan! Mode SAVE & ADD: form siap untuk input bank berikutnya.'
+          : '✓ Lolos seluruh validasi CreateBankSchema — siap disimpan ke tabel bank (auto-uppercase + UUIDv7).';
+      } else {
+        b.className = 'sim-banner err';
+        b.textContent = '✕ Validasi gagal — periksa kolom bertanda merah di bawah.';
+      }
+    }
+    document.getElementById('btn-save-form').onclick = () => validateAndSave(false);
+    document.getElementById('btn-save-add').onclick = () => validateAndSave(true);
+
+    renderGrid();
+    const initTab = new URLSearchParams(location.search).get('tab') || location.hash.replace('#', '');
+    if (['grid', 'form', 'spec'].includes(initTab)) switchTab(initTab);
+  </script>
+</body>
+</html>

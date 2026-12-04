@@ -29,8 +29,11 @@ Saat dijalankan lokal (`npm run dev`) atau di-build di Vercel (`npm run build`),
 
 1. Push proyek ini ke repository GitHub / GitLab / Bitbucket.
 2. Buka [vercel.com/new](https://vercel.com/new) dan import repository tersebut.
-3. **(Opsional — Batasi Akses dengan Token)** Masuk ke **Settings → Environment Variables** di Vercel, lalu tambahkan:
-   - `ACCESS_TOKEN` = `kode-rahasia-anda` *(atau `ACCESS_TOKENS` berisi beberapa token dipisah koma, mis. `token-direksi,token-hr,token-it`)*
+3. **(Opsional — Batasi Akses & Expired Token)** Masuk ke **Settings → Environment Variables** di Vercel, lalu tambahkan:
+   - **Token dengan tanggal expired (WIB):** `ACCESS_TOKEN` = `tas-rahasia@2026-12-31` *(berlaku sampai 31 Des 2026 23:59 WIB)* atau spesifik jam `tas-rahasia@2026-12-31T18:00`.
+   - **Banyak token dengan expired berbeda:** `ACCESS_TOKENS` = `klien-a@2026-12-10,direksi@2026-12-31T18:00,internal-abadi`
+   - **Durasi sesi browser (opsional):** `ACCESS_SESSION_HOURS` = `24` *(default 7 hari; otomatis terpotong jika tanggal expired token lebih dekat)*
+   - *(Saat login/bagikan magic link, cukup gunakan bagian token sebelum `@`, misal `klien-a`.)*
 4. Biarkan pengaturan default Next.js (`Build Command: npm run build`, `Output Directory: .next`), lalu klik **Deploy** / **Redeploy**.
 
 ### Cara Membagikan Akses ke Orang Tertentu

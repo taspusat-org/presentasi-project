@@ -27,9 +27,11 @@ export function AccessGateClient({
   const [showToken, setShowToken] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(
-    initialError === "invalid"
-      ? "Token pada tautan tidak valid atau sudah dicabut."
-      : ""
+    initialError === "expired"
+      ? "Token akses sudah kedaluwarsa (expired). Hubungi admin untuk token baru."
+      : initialError === "invalid"
+        ? "Token pada tautan tidak valid atau sudah dicabut."
+        : ""
   );
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {

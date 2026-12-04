@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   ACCESS_COOKIE_NAME,
-  SESSION_MAX_AGE_SECONDS,
-  createSessionCookieValue,
+  createSessionCookie,
   isTokenProtectionEnabled,
-  isValidToken,
+  validateToken,
   verifySessionCookieValue,
 } from "@/lib/auth";
 
@@ -23,27 +22,28 @@ export async function middleware(request: NextRequest) {
   // 1. Cek magic link ?token=...
   const queryToken = searchParams.get("token");
   if (queryToken) {
-    if (isValidToken(queryToken)) {
+    const result = validateToken(queryToken);
+    if (result.status === "valid") {
       const cleanUrl = request.nextUrl.clone();
       cleanUrl.searchParams.delete("token");
 
       const response = NextResponse.redirect(cleanUrl);
-      const sessionValue = await createSessionCookieValue();
-      response.cookies.set(ACCESS_COOKIE_NAME, sessionValue, {
+      const session = await createSessionCookie(result.entry);
+      response.cookies.set(ACCESS_COOKIE_NAME, session.value, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
         path: "/",
-        maxAge: SESSION_MAX_AGE_SECONDS,
+        maxAge: session.maxAge,
       });
       return response;
     }
 
-    // Token di query salah -> arahkan ke halaman /akses dengan pesan error
+    // Token di query salah atau expired -> arahkan ke halaman /akses dengan pesan error
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/akses";
     loginUrl.search = "";
-    loginUrl.searchParams.set("error", "invalid");
+    loginUrl.searchParams.set("error", result.status);
     return NextResponse.redirect(loginUrl);
   }
 

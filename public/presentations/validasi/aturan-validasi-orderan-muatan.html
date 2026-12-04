@@ -1,0 +1,1017 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blueprint Aturan & Validasi — Orderan Muatan (Porting Web)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    (function(){
+      var cs = getComputedStyle(document.documentElement);
+      if (!cs.getPropertyValue('--background').trim()) {
+        var vars = {
+          '--background':'#f8fafc','--content':'#f1f5f9','--card':'#ffffff',
+          '--border':'#e2e8f0','--card-border':'#e2e8f0','--foreground':'#0f172a',
+          '--muted-foreground':'#475569','--placeholder':'#94a3b8','--code-foreground':'#0f172a',
+          '--primary':'#2563eb','--primary-foreground':'#ffffff','--accent':'#0284c7',
+          '--success':'#16a34a','--warning':'#d97706','--error':'#dc2626'
+        };
+        for (var k in vars) document.documentElement.style.setProperty(k, vars[k]);
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">BLUEPRINT PORTING WEB</span>
+            <span class="px-2 py-0.5 text-xs font-medium rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">TAS_OM_001.exe • VB.NET + SQL Server</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Katalog Aturan Bisnis & Validasi — Orderan Muatan</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Acuan teknis porting aplikasi desktop <code class="text-[var(--code-foreground)]">Entry Orderan New</code> &amp; <code class="text-[var(--code-foreground)]">clsOrderanMuatan</code> ke aplikasi web.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Total Aturan</div>
+            <div id="stat-total" class="text-lg font-bold tabular-nums">0</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Parameter Sistem</div>
+            <div class="text-lg font-bold tabular-nums">19</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Flag User</div>
+            <div class="text-lg font-bold tabular-nums">39</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Selesai Porting</div>
+            <div id="stat-done" class="text-lg font-bold tabular-nums text-[var(--success)]">0%</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button data-tab="blueprint" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">1. Garis Besar &amp; Alur</button>
+      <button data-tab="rules" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">2. Katalog Aturan &amp; Validasi</button>
+      <button data-tab="params" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">3. Parameter &amp; Cabang</button>
+      <button data-tab="access" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">4. Hak Akses &amp; Approval</button>
+      <button data-tab="sp" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors">5. Validasi Server (SP)</button>
+    </nav>
+
+    <!-- TAB 1: BLUEPRINT & ALUR -->
+    <section id="tab-blueprint" class="tab-panel space-y-5">
+      <!-- End-to-end Pipeline -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Alur Proses End-to-End Orderan Muatan</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Klik setiap fase untuk melihat aturan kunci dan implikasi porting ke arsitektur Web API.</p>
+          </div>
+        </div>
+        <div id="flow-steps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5"></div>
+        <div id="flow-detail" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 text-xs sm:text-sm space-y-2"></div>
+      </div>
+
+      <!-- Cascading Combo Dependency + Grid Status Colors -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Cascading Combo Explorer -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-semibold">Graf Ketergantungan Field (Cascading Reload)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Klik field pemicu di Form Entri FCL/LCL untuk melihat field/API apa saja yang otomatis berubah.</p>
+          </div>
+          <div id="cascade-buttons" class="flex flex-wrap gap-1.5"></div>
+          <div id="cascade-detail" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 text-xs space-y-2"></div>
+        </div>
+
+        <!-- Status Warna Grid Utama -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-semibold">Kode Warna Status Grid Utama &amp; Mode Tampilan</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Aturan visual status job pada <code class="text-[var(--code-foreground)]">FrmOrderanMuatan_Utama</code> (<code class="text-[var(--code-foreground)]">BarTampilan</code> 0–3).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:green"></span>
+              <div><div class="font-semibold">Kapal Berangkat</div><div class="text-[var(--muted-foreground)]"><code>[FISStatusTglBerangkat]=true</code></div></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:blueviolet"></span>
+              <div><div class="font-semibold">Kapal Tiba</div><div class="text-[var(--muted-foreground)]"><code>[FISStatusTglTiba]=true</code></div></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:bisque"></span>
+              <div><div class="font-semibold">Kapal Sandar</div><div class="text-[var(--muted-foreground)]"><code>[FISStatusTglSandar]=true</code></div></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:gold"></span>
+              <div><div class="font-semibold">Sudah Door</div><div class="text-[var(--muted-foreground)]"><code>[FISStatusTglDoor]=true</code></div></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:gray"></span>
+              <div><div class="font-semibold">STTB Kembali</div><div class="text-[var(--muted-foreground)]"><code>[FISStatusTglSttbKembali]=true</code></div></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-4 h-4 rounded shrink-0 border border-[var(--border)]" style="background:cyan"></span>
+              <div><div class="font-semibold">Tarik Gandengan</div><div class="text-[var(--muted-foreground)]"><code>[FIsTarikGandengan]=true</code></div></div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)] space-y-1">
+            <div><strong>Mode Tampilan (<code class="text-[var(--code-foreground)]">BarTampilan</code>):</strong> <span class="font-medium text-[var(--foreground)]">0 = All Data</span> (satu-satunya mode yg mengizinkan Entri/Ubah/Hapus/Menu Orderan), <span class="font-medium text-[var(--foreground)]">1 = By Kapal</span>, <span class="font-medium text-[var(--foreground)]">2 = By Tgl Order</span>, <span class="font-medium text-[var(--foreground)]">3 = By Bukti LCL</span> (Entri/Ubah membuka <code class="text-[var(--code-foreground)]">JobLclKeCabang</code>).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KATALOG ATURAN & VALIDASI -->
+    <section id="tab-rules" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col md:flex-row gap-2.5">
+          <input id="rule-search" type="search" placeholder="Cari ID, aturan, pesan error, nama SP, atau file VB..." class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-modul" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Semua Modul</option>
+            </select>
+            <select id="filter-kategori" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Semua Kategori</option>
+            </select>
+            <select id="filter-cabang" class="px-2.5 py-2 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Semua Cabang</option>
+              <option value="MDN">MDN</option>
+              <option value="SBY">SBY</option>
+              <option value="SMR">SMR</option>
+              <option value="JKT">JKT</option>
+              <option value="MKS">MKS</option>
+            </select>
+            <button id="btn-export-json" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)] transition-colors">Export JSON</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span id="rule-count-label">Menampilkan 0 aturan</span>
+          <span>Centang kotak di kiri ID untuk menandai progres porting (tersimpan otomatis di browser).</span>
+        </div>
+      </div>
+
+      <div id="rules-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: PARAMETER & CABANG -->
+    <section id="tab-params" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold">Matriks Perilaku Spesifik Cabang (<code class="text-[var(--code-foreground)]">DEFCAB</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Perbedaan aturan bisnis antar cabang wajib dimodelkan sebagai konfigurasi tenant/cabang di aplikasi web.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Aspek / Aturan</th>
+                <th class="py-2 px-3">MDN</th>
+                <th class="py-2 px-3">SBY &amp; SMR</th>
+                <th class="py-2 px-3">JKT</th>
+                <th class="py-2 px-3">MKS</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Input No SP &amp; SP Full (Trado Luar + STOCKOTOBON=1)</td>
+                <td class="py-2.5 px-3">TextBox manual (<code>txtNoSP</code>, <code>TxtNoSpFull</code>)</td>
+                <td class="py-2.5 px-3">Dropdown stok Otobon (<code>SearchNoSp</code>)</td>
+                <td class="py-2.5 px-3">Dropdown stok Otobon</td>
+                <td class="py-2.5 px-3">Dropdown stok Otobon</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Validasi No SP &amp; SP Full Wajib Isi</td>
+                <td class="py-2.5 px-3">Keduanya wajib saat Trado Luar</td>
+                <td class="py-2.5 px-3">Hanya <code>SearchNoSp</code> (jika bukan Not-SP)</td>
+                <td class="py-2.5 px-3">Hanya <code>SearchNoSp</code> (jika bukan Not-SP)</td>
+                <td class="py-2.5 px-3">Hanya <code>SearchNoSp</code> (jika bukan Not-SP)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Validasi No Container saat Out Depo diisi</td>
+                <td class="py-2.5 px-3">Wajib &gt; 9 karakter &amp; bukan "MENYUSUL"</td>
+                <td class="py-2.5 px-3">Tidak dicek di VB</td>
+                <td class="py-2.5 px-3">Tidak dicek di VB</td>
+                <td class="py-2.5 px-3">Wajib &gt; 9 karakter &amp; bukan "MENYUSUL"</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Validasi No Polisi Wajib Isi (Non-PTD/Depo/LCL)</td>
+                <td class="py-2.5 px-3">Wajib jika Trado Luar</td>
+                <td class="py-2.5 px-3">Wajib jika Trado Luar</td>
+                <td class="py-2.5 px-3">Wajib jika Trado Luar</td>
+                <td class="py-2.5 px-3">Wajib untuk Trado Dalam &amp; Luar</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Comodity &amp; Rate Comodity</td>
+                <td class="py-2.5 px-3">Tersembunyi (<code>FIDComodity=0</code>)</td>
+                <td class="py-2.5 px-3">Tampil &amp; aktif (<code>SearchComodity</code>)</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Panel Kapal Connecting &amp; Tujuan Sebelumnya</td>
+                <td class="py-2.5 px-3">Tampil &amp; aktif</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Kunci Edit Shipper, No Cont, Seal, Tujuan Bongkar</td>
+                <td class="py-2.5 px-3">Tidak dikunci flag entryan/shipper</td>
+                <td class="py-2.5 px-3">Dikunci via <code>GetDataOrderanValidasiEntryan</code> &amp; <code>FIsAppEditShipper</code></td>
+                <td class="py-2.5 px-3">Dikunci via <code>GetDataOrderanValidasiEntryan</code></td>
+                <td class="py-2.5 px-3">Dikunci via <code>GetDataOrderanValidasiEntryan</code></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">LCL: Volume &amp; Masuk Gudang &amp; Tgl Out Depo</td>
+                <td class="py-2.5 px-3">Volume manual; Out Depo tampil</td>
+                <td class="py-2.5 px-3">Volume otomatis P×L×T×Jlh; MasukGudang lock; OutDepo sembunyi</td>
+                <td class="py-2.5 px-3">Out Depo sembunyi di LCL &amp; Grid</td>
+                <td class="py-2.5 px-3">Volume manual; Out Depo tampil</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Kolom Grid <code>FTglTerimaSJPabrik</code></td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+                <td class="py-2.5 px-3">Tampil di Grid Utama</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+                <td class="py-2.5 px-3">Tersembunyi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold">Daftar Lengkap Parameter Sistem (<code class="text-[var(--code-foreground)]">FParameter</code> / <code class="text-[var(--code-foreground)]">clsSystem.GetParameter</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Seluruh 19 kunci konfigurasi global yang dibaca langsung oleh modul Orderan Muatan.</p>
+        </div>
+        <div id="params-table" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HAK AKSES & APPROVAL -->
+    <section id="tab-access" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-semibold">Model Hak Akses Standar (<code class="text-[var(--code-foreground)]">lGetAkses</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Saat startup, aplikasi menerima argumen CLI: <code>[0]=CmpyName</code>, <code>[1]=UserId</code>, <code>[2]=MenuOrder</code>, <code>[3]=Divisi</code>. Setiap aksi CRUD memeriksa <code class="text-[var(--code-foreground)]">clsSystem.lGetAkses(UserId, MenuOrder, Aksi)</code>.
+          </p>
+          <ul class="text-xs space-y-2">
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>ADD</strong> — Entri orderan FCL/LCL baru, simpan saat <code>IsEdit=False</code>, tambah keterangan transit/LCL/schedule banyak/transit/job LCL ke cabang, serta beberapa form approval.</li>
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>EDIT</strong> — Buka form Ubah, simpan saat <code>IsEdit=True</code>, pindah job/kapal, update kapal PTD, update data monitoring, data trado, update job, tambahan STTB, kapal transit.</li>
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>DELETE</strong> — Hapus orderan dari grid utama (wajib sudah Approval Hapus Job terlebih dahulu).</li>
+            <li class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><strong>PRINT</strong> — Cetak Orderan dari toolbar utama, Cetak dari form Entry FCL/LCL, dan Cetak SI LCL.</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Matriks Otoritas Fitur &amp; Approval (<code class="text-[var(--code-foreground)]">GetParameterUser</code>)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Flag per-user yang menentukan visibilitas menu NavBar &amp; izin eksekusi approval.</p>
+            </div>
+            <input id="access-search" type="search" placeholder="Filter flag user..." class="px-2.5 py-1.5 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+          </div>
+          <div id="access-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: VALIDASI SERVER (SP) -->
+    <section id="tab-sp" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Katalog Validasi Sisi Server (SQL Server <code class="text-[var(--code-foreground)]">RAISERROR</code>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Aturan bisnis kritis yang ditegakkan oleh Stored Procedure di <code class="text-[var(--code-foreground)]">dbTAS</code> (di luar validasi UI VB).</p>
+          </div>
+          <input id="sp-search" type="search" placeholder="Cari nama SP atau pesan error..." class="px-2.5 py-1.5 text-xs rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+        </div>
+        <div id="sp-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const FLOW_STEPS = [
+      {
+        id: 'startup',
+        step: '1. Startup & Lingkungan',
+        badge: 'Init',
+        desc: 'Validasi argumen CLI, Regional Setting Windows, versi EXE, dan koneksi terenkripsi.',
+        points: [
+          'Ambil argumen CLI via GetArgument(): CmpyName, UserId, MenuOrder, Divisi. Jika UserId kosong -> Error "Program Tidak Dapat DiJalankan" lalu End.',
+          'Regional Setting sistem wajib "ENGLISH (UNITED STATES)" (format tanggal & desimal); jika tidak -> blokir dan tutup aplikasi.',
+          'Cek versi program via clsSystem.SearchKodeProgram(pKodeProgram, pMenuExe) -> pKodeProgram = "23-08-2021".',
+          'Dekripsi TRANS.INI2 menjadi TRANS.INI (kunci "PTTAS") untuk membaca Server/User/Pass SQL lalu hapus file plain-text.',
+          'Default rentang tanggal grid utama: 1 hari sebelum FTglAkhir (GetTanggalTampil) s.d. FTglAkhir.'
+        ],
+        webNote: 'Di aplikasi web: gantikan argumen CLI dengan JWT/Session Auth (UserId, Divisi, Role/MenuOrder), gunakan format ISO-8601 untuk tanggal agar independen dari locale OS, dan simpan kredensial DB di environment variable server.'
+      },
+      {
+        id: 'precheck',
+        step: '2. Pra-Validasi Aksi Grid',
+        badge: 'Guard',
+        desc: 'Pemeriksaan sebelum membuka form Entri, Ubah, atau Hapus dari FrmOrderanMuatan_Utama.',
+        points: [
+          'Hanya aktif pada BarTampilan = 0 (All Data), kecuali Entri/Ubah pada BarTampilan = 3 (By Bukti LCL -> buka JobLclKeCabang).',
+          'ENTRI: Cek FPreOrderMuatan="1" (blokir entri langsung), cek lGetAkses("ADD"), cek Trado Luar belum isi Harga Trucking Pusat, cek Validasi Status Door.',
+          'UBAH: Cek lGetAkses("EDIT") -> CloseJobMuatan -> SearchBl (tolak jika sudah ada BL) -> SearchInvoiceUtama (tolak jika sudah Invoice Utama / Tgl Door) -> ValidasiStatus -> ValidasiJobNonEstimasi (>3 / >7 hari).',
+          'HAPUS: Wajib FIsAppHapusJob = True (sudah Approval Hapus Job) -> cek lGetAkses("DELETE") -> CloseJobMuatan -> SearchBiaya -> ValidasiHapus (Estimasi/Invoice/Omset Gantung/Asuransi) -> SearchBl -> SearchEstimasiMarketing -> Konfirmasi YesNo.'
+        ],
+        webNote: 'Di aplikasi web: jadikan pemeriksaan ini sebagai endpoint pre-flight / guard middleware sebelum mengizinkan GET form edit atau DELETE /orders/{id}.'
+      },
+      {
+        id: 'entry',
+        step: '3. Form Entri FCL & LCL',
+        badge: 'UI Rules',
+        desc: 'Inisialisasi default nilai, aturan visibilitas cabang, cascading combo, dan penguncian mode Edit.',
+        points: [
+          'Default tanggal mengikuti parameter TANGGALORDERAN (1=TglServer, 2=TglOrderanMuatan).',
+          'Mode Edit mengunci CmbMarketing dan CmbTujuanPort (tidak bisa ganti kode job secara bebas; harus via Pindah Job).',
+          'Jika sudah ada Estimasi Marketing (FIsEstimasi=1) -> kunci cmbContainer, SearchIdChild, dan cmbLokasiStuffing (pakai daftar SudahEstimasi).',
+          'Cabang SBY/JKT/MKS/SMR: jika sudah divalidasi di GetDataOrderanValidasiEntryan -> kunci txtNoContainer, btnPilih (No Seal), atau TxtBongkar.',
+          'Cabang SBY/SMR pada LCL: CalcVolume otomatis dihitung = Panjang × Lebar × Tinggi × Jumlah; di cabang lain input manual.'
+        ],
+        webNote: 'Di aplikasi web: pisahkan endpoint metadata cabang/parameter saat login atau mount form, dan terapkan reactive form state (disabled/hidden) berdasarkan status estimasi & validasi entryan.'
+      },
+      {
+        id: 'validate',
+        step: '4. Validasi Simpan (Client + SP)',
+        badge: 'Validate',
+        desc: 'Validasi berlapis sebelum transaksi DB dimulai: kesesuaian pajak marketing, field wajib, dan SP pengecekan.',
+        points: [
+          'Cek kesesuaian chkIsPajak dengan Master Marketing (SearchMarketingPajak); tidak boleh job pajak pakai marketing non-pajak atau sebaliknya.',
+          'Cek duplikasi Container & Seal via CheckContainerSeal (SP).',
+          'Cek wajib isi bertingkat sesuai jenis job: PTD (TujuanReal), LCL (TujuanReal), Trado Luar (JenisTradoLuar, NoPol, EMKL Trado Luar, Harga Trucking Pusat), Transit, Ekspedisi Lain, SOC.',
+          'Cek NPWP Shipper & EMKL Lain (>= AWALNPWPMASTERLAIN), batas stok kapal (GetValidasiScheduleStok), Approval Pengurus Trucking, dan larangan EMKL Lain untuk tujuan yang memiliki cabang.',
+          'Server SP (usp_InsTOrderanMuatan / usp_UpdTOrderanMuatan): cek Over Credit Limit, Over Credit Term, limit tanggal Trado Luar, dan konsistensi ukuran container.'
+        ],
+        webNote: 'Di aplikasi web: jalankan validasi field & bisnis secara terpusat di Backend Service (DTO + Business Validator) sebelum membuka DB Transaction, sambil tetap mempertahankan validasi ringan di frontend untuk UX.'
+      },
+      {
+        id: 'save',
+        step: '5. Transaksi Simpan & History',
+        badge: 'Commit',
+        desc: 'Urutan eksekusi penyimpanan ke database, detail seal, log history, dan pemakaian stok otobon.',
+        points: [
+          'Mode Baru (IsEdit=False): validasi ulang nomor FNJ unik (lGetKodeSistem & searchFNJ) untuk cegah tabrakan nomor.',
+          'Buka Transaksi DB: Add() / UpdateData() header orderan -> DeleteOrderanMuatanSeal() -> loop AddOrderanMuatanSeal() per baris grid seal -> CommitTrans().',
+          'Pemakaian Stok Otobon (STOCKOTOBON="1"): jalankan transaksi terpisah addpemakaianotobonFull() untuk EMPTY (dan FULL di MDN).',
+          'Catatan Bug Eksisting (EOM): di FCL pterus=False membuat blok History tidak pernah tereksekusi; pada versi web wajib dicatat otomatis dalam transaksi yang sama (audit trail).'
+        ],
+        webNote: 'Di aplikasi web: gabungkan header orderan, detail seal, pemakaian otobon, dan audit history dalam SATU ACID Database Transaction agar tidak terjadi data parsial jika salah satu gagal.'
+      },
+      {
+        id: 'ops',
+        step: '6. Approval & Update Operasional',
+        badge: 'Post-Entry',
+        desc: 'Ekosistem 20+ form approval pembuka kunci dan 15+ form update operasional pasca-entri.',
+        points: [
+          'Approval Pembuka Kunci: Approval Hapus Job, Edit Shipper, Invoice Utama, Tidak Ada Biaya Kantor, Job Minus, Profit Plus Pemutihan, Estimasi Door, Trado Luar/Dalam, Beda Jenis Trado, Not SP, PPh23, Nominal Klaim Asuransi, Transit Cabang.',
+          'Perubahan Terkontrol: Pindah Job, Pindah Kapal / Schedule Banyak / Transit / Connecting, Ubah Jenis Muatan, Ganti Marketing, Ganti Tujuan, Ganti Schedule.',
+          'Update Operasional: Update Status Job (Tgl Sandar/Tiba/Door/STTB), Data Monitoring (PO/SubDO & Seal Pabrik), Tarik/Batal Tarik Gandengan (+ email), Data Trado, Lokasi Bongkar/Stuffing, Loading List Excel, dan Proses Job Party.'
+        ],
+        webNote: 'Di aplikasi web: implementasikan sebagai workflow state-machine dan modul Approval Queue terpusat dengan RBAC berbasis role/permission, bukan popup form terpisah-pisah.'
+      }
+    ];
+
+    const CASCADES = {
+      'CmbMarketing': {
+        trigger: 'CmbMarketing.EditValueChanged',
+        effects: [
+          'Hitung ulang nomor job txtKode & txtNum via clsSystem.lGetNewNumberJob(bln, thn, Marketing, TujuanPort).',
+          'Aktif/nonaktifkan panel input (laktif(True/False)) jika Marketing & TujuanPort keduanya 0.',
+          'Muat ulang daftar Shipper (lbindcomboshipper) sesuai Marketing terpilih.'
+        ]
+      },
+      'CmbTujuanPort': {
+        trigger: 'CmbTujuanPort.EditValueChanged',
+        effects: [
+          'Hitung ulang nomor job txtKode & txtNum via lGetNewNumberJob.',
+          'Aktif/nonaktifkan panel input (laktif).',
+          'Muat ulang daftar Schedule Kapal (lBindComboSchedule) berdasarkan TujuanPort & CheckIsJobPtd.',
+          'Muat ulang daftar Lokasi Stuffing (lBindComboLokasiStuffing / SudahEstimasi).',
+          'Kosongkan detail schedule terpilih (lIsiDataSchedule(True)).'
+        ]
+      },
+      'cmbContainer': {
+        trigger: 'cmbContainer.EditValueChanged (EOM-24)',
+        effects: [
+          'Muat ulang SearchIDChild (lBindComboChild) sesuai ukuran container.',
+          'Muat ulang Lokasi Stuffing (lBindComboLokasiStuffing / SudahEstimasi) karena tarif tergantung container.',
+          'Muat ulang Harga Trucking Pusat (lBindComboHargaTruckingPusat).',
+          'Muat ulang daftar No SP Otobon EMPTY & FULL (lBindCombootobon).'
+        ]
+      },
+      'cmbLokasiStuffing': {
+        trigger: 'cmbLokasiStuffing.EditValueChanged',
+        effects: [
+          'Isi otomatis txtBiayaTrucking dari GetHargaTrucking(ID).',
+          'Isi otomatis cmdHargaTruckingPusat & CalcNominalHargaTruckingPusat dari GetHargaTruckingPusat & GetNominalHargaTruckingPusat.'
+        ]
+      },
+      'cmbVoyBerangkat': {
+        trigger: 'cmbVoyBerangkat.EditValueChanged',
+        effects: [
+          'Isi otomatis dtClosing, dtTglBerangkat, txtPelayaran, txtKapal dari SearchSchedule.',
+          'Jika cmbContainerPelayaran masih kosong -> isi otomatis dengan pelayaran pemilik kapal.'
+        ]
+      },
+      'CheckTradoLuar': {
+        trigger: 'CheckTradoLuar.CheckedChanged',
+        effects: [
+          'Checked=True: sembunyikan LookUpNoPol, tampilkan txtNoPol; aktifkan SearchJenisTradoLuar (default "TRADO LUAR") & SearchEmklTradoLuar; refresh biaya trucking.',
+          'Checked=False: tampilkan LookUpNoPol, sembunyikan txtNoPol; nonaktifkan & kosongkan SearchJenisTradoLuar & SearchEmklTradoLuar.',
+          'Jika STOCKOTOBON="1": tampilkan txtNoSP/SearchNoSp sesuai cabang (MDN pakai manual saat Trado Luar).'
+        ]
+      },
+      'chkIsPajak': {
+        trigger: 'chkIsPajak.CheckedChanged',
+        effects: [
+          'Muat ulang daftar Marketing (lBindComboMarketing) difilter berdasarkan status pajak (chkIsPajak.Checked).'
+        ]
+      },
+      'CheckLcl': {
+        trigger: 'CheckLcl.CheckedChanged (FCL)',
+        effects: [
+          'Checked=True: kunci txtNoContainer = "LCL", kunci txtNoSeal = txtKode.Text, tampilkan TextJumlahKoli, btnKeteranganLcl, TextKeteranganLcl, TextDestLcl, TextQtyLcl, CheckLclViaDarat/Udara.',
+          'Checked=False: buka & kosongkan NoContainer/NoSeal, sembunyikan seluruh field LCL.'
+        ]
+      },
+      'DateOutDepo': {
+        trigger: 'DateOutDepo.EditValueChanged (EOM-29)',
+        effects: [
+          'Guard DesignMode & IsHandleCreated agar tidak menembak DB saat InitializeComponent.',
+          'Jika kosong (vbNullString): cek validasi Trado Luar (GetValidasiTradoLuar) untuk mengunci/membuka CheckTradoLuar, LookUpNoPol, txtNoPol.'
+        ]
+      },
+      'Panjang/Lebar/Tinggi/Jml (LCL)': {
+        trigger: 'CalcPanjang/Lebar/Tinggi/Jumlah.EditValueChanged',
+        effects: [
+          'Khusus cabang SBY & SMR: CalcVolume otomatis dihitung = Panjang × Lebar × Tinggi × Jumlah.',
+          'Selain SBY & SMR: CalcVolume tetap dapat diisi manual.'
+        ]
+      }
+    };
+
+    const RULES = [
+      // STARTUP & MODULES
+      { id: 'MOD-01', modul: 'Startup & Umum', pemicu: 'Form Load', kategori: 'Parameter Sistem', cabang: 'Semua',
+        aturan: 'Regional Setting Windows harus "ENGLISH (UNITED STATES)"; jika tidak, tampilkan error dan tutup aplikasi.',
+        pesan: 'Regional Setting <nama> Tidak sesuai, Harus English (United States)',
+        terkait: 'Thread.CurrentThread.CurrentCulture', sumber: 'FrmOrderanMuatan_Utama.vb:73',
+        porting: 'Di web tidak perlu cek locale OS; gunakan ISO-8601 (yyyy-MM-dd) di API & formatting konsisten di frontend.' },
+      { id: 'MOD-02', modul: 'Startup & Umum', pemicu: 'GetArgument()', kategori: 'Akses', cabang: 'Semua',
+        aturan: 'Aplikasi wajib menerima argumen UserId (index 1 dari CLI); jika kosong, program langsung dihentikan.',
+        pesan: 'Program Tidak Dapat DiJalankan',
+        terkait: 'MainInfo.UserId, MainInfo.MenuOrder, MainInfo.Divisi', sumber: 'FrmOrderanMuatan_Utama.vb:78; mdlPublic.vb:87',
+        porting: 'Gantikan dengan session/JWT authentication middleware di web.' },
+      { id: 'MOD-03', modul: 'Startup & Umum', pemicu: 'Form Load', kategori: 'Validasi Server (SP)', cabang: 'Semua',
+        aturan: 'Versi EXE (pKodeProgram="23-08-2021", TAS_OM_001.exe) diverifikasi ke server; jika gagal & pAda=0 maka aplikasi ditutup.',
+        pesan: 'Error dari SearchKodeProgram',
+        terkait: 'clsSystem.SearchKodeProgramCek / SearchKodeProgram', sumber: 'FrmOrderanMuatan_Utama.vb:85-97',
+        porting: 'Di web otomatis tersentralisasi di server; cukup gunakan version check di API/frontend build.' },
+
+      // GRID UTAMA
+      { id: 'UTM-01', modul: 'Grid Utama', pemicu: 'InitData / Filter Tampilan', kategori: 'Alur Proses', cabang: 'Semua',
+        aturan: 'Grid utama memiliki 4 mode BarTampilan: 0=All Data (full CRUD), 1=By Kapal, 2=By Tgl Order, 3=By Bukti LCL. Entri/Ubah/Hapus utama hanya jalan di mode 0.',
+        pesan: 'Tampilan Harus Kondisi ALL DATA',
+        terkait: 'BarTampilan, BarJenisOrderan (True=Muatan FCL, False=LCL)', sumber: 'FrmOrderanMuatan_Utama.vb:378, 1288, 1347',
+        porting: 'Pisahkan endpoint list view (flat list, grouped by vessel, grouped by date, LCL bukti) dan pastikan aksi CRUD terikat ke ID transaksi.' },
+      { id: 'UTM-02', modul: 'Grid Utama', pemicu: 'btnEntriBar_ItemClick', kategori: 'Parameter Sistem', cabang: 'Semua',
+        aturan: 'Jika parameter FPreOrderMuatan="1" dan BarTampilan=0, tombol Entri langsung ditolak karena harus melalui alur Pre Order.',
+        pesan: 'Harap Lakukan Pre Order',
+        terkait: 'FParameter: FPreOrderMuatan', sumber: 'FrmOrderanMuatan_Utama.vb:1281',
+        porting: 'Sembunyikan/nonaktifkan tombol Create Order di web atau arahkan ke modul Pre-Order jika FPreOrderMuatan=1.' },
+      { id: 'UTM-03', modul: 'Grid Utama', pemicu: 'btnEntriBar_ItemClick', kategori: 'Akses', cabang: 'Semua',
+        aturan: 'Wajib punya hak akses ADD pada MenuOrder; sebelum buka form, jalankan GetListLaporanTradoLuarDetailWebsiteValidasi & GetDataValidasiStatusJobValidasi (blokir jika ada trado luar belum isi harga pusat atau status door belum diisi).',
+        pesan: 'ACCESS DENIED / Pesan dari SP validasi',
+        terkait: 'clsSystem.lGetAkses("ADD"), usp_GetListLaporanTradoLuarDetailWebsiteValidasi, usp_GetDataTOrderanMuatanValidasiStatus', sumber: 'FrmOrderanMuatan_Utama.vb:1285-1297',
+        porting: 'Pindahkan pre-check validasi ke endpoint GET /orders/can-create agar pesan blokir jelas sebelum render form.' },
+      { id: 'UTM-04', modul: 'Grid Utama', pemicu: 'btnUbahBar_ItemClick', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Urutan pra-validasi Ubah: (1) lGetAkses("EDIT") -> (2) CloseJobMuatan -> (3) SearchBl (tolak jika sudah ada BL) -> (4) SearchInvoiceUtama (tolak jika sudah Invoice Utama / Tgl Door) -> (5) GetDataValidasiStatusJobValidasi -> (6) ValidasiJobNonEstimasi (blokir jika ada job lain belum estimasi >3 / >7 hari).',
+        pesan: 'Job Tersebut Sudah ada BL, Proses Tidak Bisa Dilanjutkan',
+        terkait: 'usp_GetDataTOrderanMuatan_TBlDetail, usp_GetDataTOrderanMuatanByInvoiceUtama, usp_GetDataTOrderanMuatanValidasiJobNonEstimasi', sumber: 'FrmOrderanMuatan_Utama.vb:1343-1380',
+        porting: 'Sediakan endpoint GET /orders/{id}/edit-eligibility yang mengembalikan status kunci + alasan blokir.' },
+      { id: 'UTM-05', modul: 'Grid Utama', pemicu: 'btnHapusBar_ItemClick', kategori: 'Approval', cabang: 'Semua',
+        aturan: 'Job hanya boleh dihapus jika sudah mendapat Approval Hapus Job (FIsAppHapusJob=True). Setelah itu cek lGetAkses("DELETE"), CloseJobMuatan, SearchBiaya, ValidasiHapus (Estimasi/Invoice/Omset/Asuransi), SearchBl, SearchEstimasiMarketing, dan konfirmasi YesNo.',
+        pesan: 'Job Tersebut Belum Di approval Hapus Job / Anda Yakin Melakukan Penghapusan Data ...?',
+        terkait: 'FIsAppHapusJob, usp_DelTOrderanMuatan, usp_GetDataTOrderanMuatanByValidasiHapus', sumber: 'FrmOrderanMuatan_Utama.vb:1396-1445, 1203-1257',
+        porting: 'Terapkan soft-check & hard-check pada endpoint DELETE /orders/{id} dan tampilkan tombol Delete hanya jika FIsAppHapusJob=true.' },
+      { id: 'UTM-06', modul: 'Grid Utama', pemicu: 'BarTampilan=0 Load', kategori: 'Cabang Spesifik', cabang: 'SBY/SMR/JKT',
+        aturan: 'Kolom FTglTerimaSJPabrik hanya tampil untuk DEFCAB="SBY" atau "SMR". Kolom FTglOutDepo disembunyikan untuk JKT, SBY, dan SMR.',
+        pesan: '-',
+        terkait: 'FParameter: DEFCAB', sumber: 'FrmOrderanMuatan_Utama.vb:397-401, 460-464',
+        porting: 'Konfigurasi kolom tabel web secara dinamis berdasarkan profil cabang.' },
+
+      // ENTRY FCL
+      { id: 'FCL-01', modul: 'Entry FCL', pemicu: 'InitData (Mode Edit)', kategori: 'Default Nilai', cabang: 'Semua',
+        aturan: 'Saat IsEdit=True: CmbMarketing dan CmbTujuanPort dikunci (Enabled=False), txtKode dikunci, CheckJobBatalMuat dikunci, dan txtNoSeal dikunci (harus lewat tombol Pilih Seal).',
+        pesan: '-',
+        terkait: 'FrmOrderanMuatan_Entry2.InitData', sumber: 'FrmOrderanMuatan_Entry2.vb:322, 454-457, 546-549',
+        porting: 'Set field Marketing, Tujuan Port, No Job, dan input teks No Seal menjadi read-only pada mode Edit.' },
+      { id: 'FCL-02', modul: 'Entry FCL', pemicu: 'InitData (Estimasi)', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Jika job sudah ada Estimasi Marketing (FIsEstimasi=True) atau Estimasi Biaya (SearchEstimasiMarketingBiaya), maka SearchIdChild, cmbContainer, dan cmbLokasiStuffing dikunci (Enabled=False) dan sumber lokasi stuffing diambil dari daftar SudahEstimasi.',
+        pesan: '-',
+        terkait: 'TEstMarketing, SearchEstimasiMarketingBiaya', sumber: 'FrmOrderanMuatan_Entry2.vb:305-311, 324-333',
+        porting: 'Kunci field ukuran container & lokasi stuffing di frontend serta tolak perubahan field tersebut di backend bila sudah ada estimasi.' },
+      { id: 'FCL-03', modul: 'Entry FCL', pemicu: 'InitData (Cabang)', kategori: 'Cabang Spesifik', cabang: 'SBY/SMR/JKT/MKS',
+        aturan: 'Untuk cabang SBY/JKT/MKS/SMR: cek GetDataOrderanValidasiEntryan untuk mengunci txtNoContainer ("NO CONTAINER"), btnPilih ("NO SEAL"), dan TxtBongkar ("KETERANGAN LOKASI BONGKAR"). Khusus SBY/SMR: cmbShipper juga dikunci jika FIsAppEditShipper=False.',
+        pesan: '-',
+        terkait: 'GetDataOrderanValidasiEntryan, FIsAppEditShipper', sumber: 'FrmOrderanMuatan_Entry2.vb:336-359, 551-560',
+        porting: 'Sertakan objek fieldLocks pada payload GET /orders/{id} agar UI & API seragam mengunci field.' },
+      { id: 'FCL-04', modul: 'Entry FCL', pemicu: 'btnSimpan_Click / btnCetak_Click', kategori: 'Akses', cabang: 'Semua',
+        aturan: 'Simpan mengecek lGetAkses("EDIT") jika IsEdit=True atau "ADD" jika baru. Cetak mengecek lGetAkses("PRINT") terlebih dahulu, baru ADD/EDIT.',
+        pesan: 'ACCESS DENIED',
+        terkait: 'clsSystem.lGetAkses', sumber: 'FrmOrderanMuatan_Entry2.vb:1920-1930, 1989-2002',
+        porting: 'Lindungi endpoint POST/PUT /orders dan GET /orders/{id}/print dengan permission guard.' },
+      { id: 'FCL-05', modul: 'Entry FCL', pemicu: 'btnSimpan_Click', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Status pajak job (chkIsPajak) wajib cocok dengan status pajak pada Master Marketing (SearchMarketingPajak.MFIsPajak).',
+        pesan: 'Tidak Bisa Save Marketing Harus Sesuai Job Pajak /Tidak',
+        terkait: 'clsOrderanMuatan.SearchMarketingPajak', sumber: 'FrmOrderanMuatan_Entry2.vb:1942-1958',
+        porting: 'Validasi di server pada POST/PUT /orders agar status pajak job selalu konsisten dengan marketing.' },
+      { id: 'FCL-06', modul: 'Entry FCL', pemicu: 'btnSimpan_Click', kategori: 'Validasi Server (SP)', cabang: 'Semua',
+        aturan: 'Sebelum lSave(), wajib panggil CheckContainerSeal(NoCont, Kode, NoSeal) untuk memastikan No Seal belum dipakai di job lain.',
+        pesan: 'No Seal Tidak Boleh Double, No Seal Sudah Pernah DIpakai di Job ...',
+        terkait: 'usp_GetDataTOrderanMuatanByCheckNoContainer', sumber: 'FrmOrderanMuatan_Entry2.vb:1960-1968',
+        porting: 'Pindahkan cek keunikan No Seal ke dalam transaksi simpan di backend.' },
+      { id: 'FCL-07', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Field wajib dasar: txtKode, CmbMarketing, CmbTujuanPort, cmbShipper, cmbContainer, cmbJenisMuatan.',
+        pesan: 'Kode / Marketing / Tujuan/Port / Shipper / Container / Jenis Muatan wajib di Isi',
+        terkait: '-', sumber: 'FrmOrderanMuatan_Entry2.vb:890-905, 989-993, 1054-1064, 1146-1150',
+        porting: 'Gunakan skema validasi DTO (Zod/FluentValidation/dll) di backend dan form schema di frontend.' },
+      { id: 'FCL-08', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Jika STOCKOTOBON="1" dan bukan PTD/PTDBongkaran/StuffingDepo serta belum di-approve Not SP (getDataApprovalNotSp): No SP wajib diisi. Di MDN saat Trado Luar, txtNoSP dan TxtNoSpFull keduanya wajib.',
+        pesan: 'No Sp wajib di Isi / No Sp Full wajib di Isi',
+        terkait: 'STOCKOTOBON, DEFCAB, getDataApprovalNotSp', sumber: 'FrmOrderanMuatan_Entry2.vb:907-978',
+        porting: 'Validasi kondisional berdasarkan parameter cabang & status approval Not-SP.' },
+      { id: 'FCL-09', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Jika CmbTujuanPort = parameter JOBTUJUANPTD, maka TextTujuanReal wajib diisi.',
+        pesan: 'Tujuan Real untuk Job PTd Wajib Diisi',
+        terkait: 'FParameter: JOBTUJUANPTD', sumber: 'FrmOrderanMuatan_Entry2.vb:980-987',
+        porting: 'Tambahkan aturan conditional-required pada field TujuanReal.' },
+      { id: 'FCL-10', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Cabang Spesifik', cabang: 'MKS',
+        aturan: 'Khusus DEFCAB="MKS": jika bukan PTD, bukan Stuffing Depo, dan bukan LCL, maka No Polisi wajib diisi (baik Trado Luar maupun Trado Dalam).',
+        pesan: 'Proses Tidak Bisa Dilanjutkan karena No Polisi Tidak ada',
+        terkait: 'FParameter: DEFCAB="MKS"', sumber: 'FrmOrderanMuatan_Entry2.vb:994-1010',
+        porting: 'Terapkan rule conditional-required NoPolisi khusus tenant/cabang MKS.' },
+      { id: 'FCL-11', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Validasi Server (SP)', cabang: 'Semua',
+        aturan: 'Validasi format NPWP Shipper selalu dijalankan; NPWP EMKL Lain & EMKL Trado Luar divalidasi jika tanggal order >= AWALNPWPMASTERLAIN.',
+        pesan: 'Proses Tidak Bisa DIlanjutkan Format NPWP Salah',
+        terkait: 'AWALNPWPMASTERLAIN, usp_GetDataMShipperValidasiNpwp, usp_GetDataMEmklLainValidasiNpwp', sumber: 'FrmOrderanMuatan_Entry2.vb:1012-1052',
+        porting: 'Validasi NPWP di master data maupun saat submit orderan.' },
+      { id: 'FCL-12', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Saat Trado Luar & bukan LCL & JenisTradoLuar="TRADO LUAR" (atau kosong): JenisTradoLuar, NoPol, dan SearchEmklTradoLuar wajib diisi; NoPol dicek tidak boleh terdaftar sebagai Trado Dalam (GetNoPolisiTradoDalam). Jika jenis muatan DOORTODOOR/DOORTOPORT & AsalMuatan=CABANG: Harga Trucking Pusat wajib diisi dan tidak boleh lebih murah dari harga EMKL Lain.',
+        pesan: 'No Polisi tersebut sudah ada Di Trado Dalam / Untuk Trado Luar Harga Trucking Pusat Wajib Diisi / ...Harga Pusat Lebih Murah...',
+        terkait: 'DOORTODOOR, DOORTOPORT, CABANG, usp_GetNoPolisiTradoDalam, usp_GetPerbandinganHargaTrucking', sumber: 'FrmOrderanMuatan_Entry2.vb:1065-1114, 1208-1217',
+        porting: 'Validasi konsistensi Trado Luar di backend agar tidak bisa dimanipulasi dari client.' },
+      { id: 'FCL-13', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Jika JenisMuatan bukan JENISMUATANBATALMUAT & bukan JENISMUATANJOBBATAL & TujuanKapal bukan TUJUANKAPALLCL: Tempat Sandar (OPP) dan Container Pelayaran (Biaya) wajib diisi.',
+        pesan: 'Tempat Sandar Wajib DiIsi... / Container Pelayaran Wajib DiIsi...',
+        terkait: 'JENISMUATANBATALMUAT, JENISMUATANJOBBATAL, TUJUANKAPALLCL', sumber: 'FrmOrderanMuatan_Entry2.vb:1116-1130',
+        porting: 'Terapkan aturan wajib kondisional ini di DTO/service.' },
+      { id: 'FCL-14', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Jika bukan Stuffing Depo dan AsalMuatan = CABANG -> Lokasi Stuffing wajib diisi. Jika chkIsTransit -> Transit wajib; jika chkIsEkspedisiLain -> Ekspedisi Lain wajib; jika CheckIsSoc -> Kode SOC wajib.',
+        pesan: 'Lokasi Stuffing / Transit / Ekpedisi Lain / Kode Soc wajib di Isi',
+        terkait: 'FParameter: CABANG', sumber: 'FrmOrderanMuatan_Entry2.vb:1138-1174',
+        porting: 'Validasi conditional-required standar.' },
+      { id: 'FCL-15', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Cabang Spesifik', cabang: 'MDN/MKS',
+        aturan: 'Khusus DEFCAB="MDN" atau "MKS": jika DateOutDepo sudah diisi, maka txtNoContainer wajib lebih dari 9 karakter dan bukan "MENYUSUL".',
+        pesan: 'Data No Container Masih Kosong, Proses tidak Bisa Dilanjut',
+        terkait: 'FParameter: DEFCAB', sumber: 'FrmOrderanMuatan_Entry2.vb:1189-1197',
+        porting: 'Validasi format nomor container (min length > 9, != MENYUSUL) saat TglOutDepo diisi pada cabang MDN/MKS.' },
+      { id: 'FCL-16', modul: 'Entry FCL', pemicu: 'lIsOKSave()', kategori: 'Validasi Server (SP)', cabang: 'Semua',
+        aturan: 'Cek stok kapal (GetValidasiScheduleStok), cek Approval Pengurus Trucking (GetValidasiApprovalPengurusTrucking), dan cek larangan EMKL Lain bila tujuan kapal memiliki cabang sendiri (CekValidasiEmklLain / CekValidasiEmklLainJob).',
+        pesan: 'Kapal Sudah Melebihi Limit / Job Belum Di Approval Oleh Pengurus Trucking / Untuk Tujuan Yang Ada Cabang tidak Boleh Menggunakan EMkl Lain.',
+        terkait: 'usp_GetValidasiScheduleStok, usp_GetDataTOrderanMuatanValidasiApprovalPengurusTrucking, usp_GetdataTOrderanMuatanCekValidasiEmklLain', sumber: 'FrmOrderanMuatan_Entry2.vb:1176-1243',
+        porting: 'Ketiga validasi ini wajib dijalankan di backend sebelum Commit.' },
+      { id: 'FCL-17', modul: 'Entry FCL', pemicu: 'lSave() / DateOutDepo', kategori: 'Bug/Risiko', cabang: 'Semua',
+        aturan: 'Pada FrmOrderanMuatan_Entry2.vb, variabel pterus selalu False sehingga blok simpan History tidak pernah tereksekusi (berbeda dengan versi web yang harus selalu mencatat audit log). Selain itu telah dipasang guard EOM-29 pada DateOutDepo_EditValueChanged agar tidak menembak DB saat InitializeComponent.',
+        pesan: '-',
+        terkait: 'clsHistory.AddHistoryMuatanEntryOrderanEntryUbah, EOM-29', sumber: 'FrmOrderanMuatan_Entry2.vb:1252, 1451, 1884',
+        porting: 'Wajib aktifkan pencatatan History di web secara otomatis dalam transaksi DB saat Create/Update.' },
+      { id: 'LHT-01', modul: 'Entry FCL', pemicu: 'FrmOrderanMuatan_EntryLihat', kategori: 'Tampilan/Enable', cabang: 'Semua',
+        aturan: 'Varian Lihat (NavBarLihatEntryan) membuka FrmOrderanMuatan_EntryLihat / EntryLclLihat; perilaku & validasi identik dengan form Entry, namun digunakan untuk melihat detail job yang sudah melewati batas edit (mis. sudah BL/Invoice) dan tidak memiliki panel/tombol OCR.',
+        pesan: '-',
+        terkait: 'NavBarLihatEntryan_LinkClicked', sumber: 'FrmOrderanMuatan_Utama.vb:3319; FrmOrderanMuatan_EntryLihat.vb',
+        porting: 'Di web cukup gunakan SATU komponen Form Orderan dengan mode readOnly=true berdasarkan hak akses & status lock.' },
+
+      // ENTRY LCL
+      { id: 'LCL-01', modul: 'Entry LCL', pemicu: 'lIsOKSave()', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Pada form LCL, TextTujuanReal selalu wajib diisi (tanpa syarat JOBTUJUANPTD). Tidak ada validasi No SP Otobon, Lokasi Stuffing, No Container/Seal, maupun EMKL Trado Luar.',
+        pesan: 'Tujuan Real untuk Job Lcl Wajib Diisi',
+        terkait: 'FrmOrderanMuatan_EntryLcl', sumber: 'FrmOrderanMuatan_EntryLcl.vb:548-552',
+        porting: 'Bedakan skema validasi FCL vs LCL berdasarkan flag IsLCL pada order.' },
+      { id: 'LCL-02', modul: 'Entry LCL', pemicu: 'Dimensi EditValueChanged', kategori: 'Perhitungan', cabang: 'SBY/SMR',
+        aturan: 'Untuk DEFCAB="SBY" atau "SMR": CalcVolume dinonaktifkan dan dihitung otomatis = Panjang × Lebar × Tinggi × Jumlah. Cabang lain input volume manual.',
+        pesan: '-',
+        terkait: 'CalcPanjang, CalcLebar, CalcTinggi, CalcJumlah, CalcVolume', sumber: 'FrmOrderanMuatan_EntryLcl.vb:284-286, 1386-1408',
+        porting: 'Hitung volume otomatis di frontend & verifikasi ulang di backend untuk cabang SBY/SMR.' },
+      { id: 'LCL-03', modul: 'Entry LCL', pemicu: 'JobLclKeCabang', kategori: 'Alur Proses', cabang: 'Semua',
+        aturan: 'Pada BarTampilan=3 (By Bukti LCL), tombol Entri/Ubah membuka frmOrderanMuatan_JobLclKeCabang untuk mengelompokkan job LCL ke cabang tujuan (wajib pilih Cabang & minimal 1 baris data; edit ditolak oleh SP jika bukti sudah dikirim ke cabang).',
+        pesan: 'Cabang Harap Diisi... / Tidak Ada data yang bisa disimpan / Bukti Diatas Sudah proses Kirim Kecabang',
+        terkait: 'usp_DelTOrderanMuatanBuktiLcl', sumber: 'frmOrderanMuatan_JobLclKeCabang.vb:92-100',
+        porting: 'Sediakan modul konsolidasi/manifest LCL ke cabang dengan lock status terkirim.' },
+
+      // APPROVALS
+      { id: 'APV-01', modul: 'Approval', pemicu: 'NavBar Hapus / Edit Shipper / Invoice / Door / dll', kategori: 'Approval', cabang: 'Semua',
+        aturan: 'Terdapat 14+ approval toggle langsung di grid utama (Hapus Job, Edit Shipper, Invoice Utama, Biaya Door, Seal Stok->NonStok, Transit Cabang, Tidak Ada Biaya Kantor, Job Minus, Schedule Banyak, PPN 10%, Non-Reimbursement, Invoice Non-Pajak, Job Door Agen, Batal Muat, PPh23, Asuransi, Kirim Mobil, Not SP, Pindah Marketing Shipper, Approval LCL Schedule, Trado Dalam, Beda Jenis Trado).',
+        pesan: 'Job Berhasil Di Approval / Un Approval ...',
+        terkait: 'GetParameterUser(...)', sumber: 'FrmOrderanMuatan_Utama.vb:1746-4274',
+        porting: 'Buat endpoint POST /orders/{id}/approvals/{type} dengan RBAC per jenis approval dan audit log user+timestamp.' },
+      { id: 'APV-02', modul: 'Approval', pemicu: 'Form Approval Khusus (Modal)', kategori: 'Approval', cabang: 'Semua',
+        aturan: 'Approval dengan form khusus input: (1) Ganti Tujuan (Tujuan Pengganti wajib), (2) Ubah Jenis Muatan (Jenis Muatan Pengganti wajib, akses EDIT), (3) Freight Charges (Nominal wajib, akses EDIT), (4) Approval Reimbursement & UnApproval Reimbursement (cek nominal tidak kosong & akses ADD, UnApproval tolak jika sudah Invoice), (5) Entry Estimasi Door (jenis biaya tidak boleh kosong), (6) Container Salah Alamat (Kapal, Tujuan, Schedule wajib), (7) User Edit/Delete Kota Transit (Id & User Approval wajib).',
+        pesan: 'Tujuan Pengganti Wajib Diisi / Jenis Muatan Pengganti wajib di Isi / Nilai Nominal Harus Ada / ...',
+        terkait: 'frmOrderanMuatan_Approval*.vb', sumber: 'frmOrderanMuatan_Approval*.vb',
+        porting: 'Jadikan modal form di web dengan validasi field pengganti dan pencatatan alasan/nominal approval.' },
+      { id: 'APV-03', modul: 'Approval', pemicu: 'Nominal Klaim & QQ', kategori: 'Approval', cabang: 'Semua',
+        aturan: 'Update Nominal Klaim Asuransi (frmUpdateNominalKlaimAsuransi) hanya bisa dilakukan jika belum ada klaim atau sudah di-approval oleh user berhak (NavBarApprovalNominalKlaim -> FAppNominal=0).',
+        pesan: 'Data Klaim Sudah Ada, Silahkan Approval Untuk Ubah',
+        terkait: 'usp_UpdDataTOrderanMuatanApprovalUbahNominalKlaim (EOM-28)', sumber: 'FrmOrderanMuatan_Utama.vb:3848-3870; frmUpdateNominalKlaimAsuransi.vb',
+        porting: 'Terapkan flag lock FAppNominal pada tabel klaim asuransi di web.' },
+
+      // PROSES & UPDATE OPERASIONAL
+      { id: 'PRS-01', modul: 'Update Operasional', pemicu: 'Pindah Job (frmOrderanMuatan_PindahJob)', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Pindah Job hanya bisa dijalankan jika belum Close Job (CloseJobMuatan) dan sudah Approval Pusat (GetValidasiOrderanApprovalpusat). Wajib isi Job Pengganti, Marketing, Tujuan/Port, dan akses EDIT. Ganti tanggal order saat pindah job memerlukan flag APPROVALGANTITGLORDERPINDAHJOB.',
+        pesan: 'Job Pengganti / Marketing / Tujuan/Port wajib di Isi',
+        terkait: 'usp_UpdTOrderanMuatanPindahJob, APPROVALGANTITGLORDERPINDAHJOB', sumber: 'FrmOrderanMuatan_Utama.vb:1476-1505; frmOrderanMuatan_PindahJob.vb',
+        porting: 'Sediakan fitur Reassign Job Number / Marketing / Port dengan pengecekan Close Job, Invoice, dan Approval Pusat.' },
+      { id: 'PRS-02', modul: 'Update Operasional', pemicu: 'Update Job & Tambahan STTB', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Hanya boleh jika belum Close Job & belum ada Invoice (SearchInvoice). Update Job wajib isi No Container Pengganti, Container Pelayaran, No Seal Pengganti, dan Keterangan Update (akses EDIT). Tambahan STTB wajib isi No Container & No Seal Pengganti (akses EDIT).',
+        pesan: 'No Container Pengganti / Container Pelayaran / No Seal Pengganti / Keterangan Update Harap DIisi',
+        terkait: 'frmOrderanMuatan_UpdateJob.vb, frmOrderanMuatan_KeteranganTambahanSttb.vb', sumber: 'frmOrderanMuatan_UpdateJob.vb:147-185; frmOrderanMuatan_KeteranganTambahanSttb.vb:77-105',
+        porting: 'Validasi status Close Job & Invoice sebelum mengizinkan revisi kontainer/seal.' },
+      { id: 'PRS-03', modul: 'Update Operasional', pemicu: 'Pindah Kapal / Pindah Kapal Job / PTD', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Pindah Kapal & Pindah Kapal Job wajib isi IDSchedule lama & IDSchedule Pengganti (akses EDIT); SP menolak jika schedule sudah ada BL atau ada job sudah Door. Update Kapal PTD hanya untuk job PTD (SearchJobPtd) & akses EDIT.',
+        pesan: 'Data IDSchedule wajib di Isi / Data IDSchedule Pengganti wajib di Isi',
+        terkait: 'usp_GetDataTOrderanMuatanValidasiBlSchedule, usp_UpdTOrderanMuatanSchedule', sumber: 'frmOrderanMuatan_PindahKapal.vb; frmOrderanMuatan_PindahKapalJob.vb; frmOrderanMuatan_UpdatePindahKapalPtd.vb',
+        porting: 'Endpoint bulk/single vessel reassignment dengan cek BL & Door status.' },
+      { id: 'PRS-04', modul: 'Update Operasional', pemicu: 'Data Trado (frmOrderanMuatan_DataTrado)', kategori: 'Cabang Spesifik', cabang: 'MDN/SBY/SMR',
+        aturan: 'Update No Polisi / Trado Luar membutuhkan akses EDIT. Jika parameter TRADOPISAHTARIK="1", validasi terpisah saat Trado Dalam vs Luar. SP menolak jika sudah melewati Tgl Limit Input Trado Luar atau NoPol ada di Trado Dalam.',
+        pesan: 'Nomor Polisi Wajib Isi / Penggunaan Trado Luar ... melebihi Tgl Limit Input',
+        terkait: 'TRADOPISAHTARIK, usp_UpdTOrderanMuatanNoPolisi', sumber: 'frmOrderanMuatan_DataTrado.vb:135-166',
+        porting: 'Terapkan batas tanggal input Trado Luar & validasi daftar NoPol Trado Dalam di backend.' },
+      { id: 'PRS-05', modul: 'Update Operasional', pemicu: 'Tarik & Batal Tarik Gandengan', kategori: 'Integrasi/Ekspor', cabang: 'Semua',
+        aturan: 'Menyimpan data Tarik / Batal Tarik Gandengan dan memicu pengiriman email notifikasi; terdapat jeda 5 menit sebelum boleh kirim email ulang, serta tolak jika Trado Luar atau tidak memilih Gandengan.',
+        pesan: 'Belum Bisa Kirim Email (5 menit kemudian DIkirim Kembali)',
+        terkait: 'usp_InsTOrderanTarikGandengan, usp_InsTOrderanBatalTarikGandengan', sumber: 'frmOrderanMuatan_KeteranganTarikGandengan.vb:85-95; frmOrderanMuatan_KeteranganBatalTarikGandengan.vb',
+        porting: 'Gunakan background job / queue email dengan rate-limit cooldown 5 menit di server.' },
+      { id: 'PRS-06', modul: 'Update Operasional', pemicu: 'Proses Job Party (frmOrderanMuatan_ProsesJobParty)', kategori: 'Validasi Bisnis', cabang: 'Semua',
+        aturan: 'Duplikasi/split job party wajib memilih Marketing, Shipper, Container, Tujuan, dan SpinParty >= 1. Jika kode job hasil generate sudah ada di grid, proses ditolak.',
+        pesan: 'Marketing,Shipper,Container Dan Tujuan Harap diisi / Jumlah harus >= 1',
+        terkait: 'frmOrderanMuatan_ProsesJobParty.vb', sumber: 'frmOrderanMuatan_ProsesJobParty.vb:105-115, 198',
+        porting: 'Implementasikan sebagai batch create API dalam satu transaksi DB.' },
+      { id: 'PRS-07', modul: 'Update Operasional', pemicu: 'Update Monitoring, Lokasi, Transit, Schedule', kategori: 'Wajib Isi', cabang: 'Semua',
+        aturan: 'Update Data Monitoring: wajib No Po/Sub Do & No Seal Pabrik (akses EDIT, cek CloseJob). Keterangan Kapal Transit: wajib Kapal, Voy, Tgl Berangkat (akses EDIT). Keterangan Kota Transit: cek user berwenang via GetDataUserTOrderanMuatanKotaTransit & CloseJob. Schedule Banyak: wajib No BL terisi (akses ADD).',
+        pesan: 'No Po / Sub Do Wajib Diisi / No Seal Pabrik Wajib Diisi / Kapal wajib di Isi / No Bl Harus Terisi',
+        terkait: 'usp_GetDataUserTOrderanMuatanKotaTransit, frmOrderanMuatan_UpdateDataMonitoring.vb, frmOrderanMuatan_ScheduleBanyak.vb', sumber: 'Lihat masing-masing form',
+        porting: 'Validasi wajib isi & status CloseJob pada setiap form update.' },
+
+      // LAPORAN & EKSPOR
+      { id: 'RPT-01', modul: 'Laporan & Ekspor', pemicu: 'Tarik Data Laporan & Grid Utama', kategori: 'Validasi Server (SP)', cabang: 'Semua',
+        aturan: 'Sebagian besar SP penarikan data list & laporan (Orderan, Breakdown, Rekap, STTB, Monitoring, Trado Luar, Tracing) membatasi rentang tanggal maksimal 1 bulan antara Tanggal Dari dan Tanggal Sampai.',
+        pesan: 'Hanya boleh tarik data untuk jarak waktu 1 bulan',
+        terkait: 'usp_GetListTOrderanMuatan, usp_GetListRekapDataOrderan, dll (20+ SP)', sumber: 'Database dbTAS SPs',
+        porting: 'Terapkan validasi date-range <= 31 hari di API query & date-picker frontend (plus pagination).' },
+      { id: 'RPT-02', modul: 'Laporan & Ekspor', pemicu: 'Export Excel & Loading List', kategori: 'Integrasi/Ekspor', cabang: 'Semua',
+        aturan: 'Aplikasi lama memakai COM Interop Excel (rentan memory leak/hang jika error) dan GemBox.Spreadsheet. Upload Loading List menanyakan konfirmasi jika schedule sudah ada.',
+        pesan: 'Schedule Loading List sudah ada , Mau Perbaiki Data ? / Export Excel berhasil',
+        terkait: 'frmOrderanMuatan_LoadingList.vb, RekapOrderanMuatan, ReportSILCL, SttbBelumKembali', sumber: 'FrmOrderanMuatan_Utama.vb:1888; frmOrderanMuatan_LoadingList.vb:153',
+        porting: 'Di web gantikan COM Interop Excel dengan generator .xlsx server-side (EPPlus/ExcelJS/ClosedXML) dan parser upload Excel.' }
+    ];
+
+    const PARAMS = [
+      { key: 'DEFCAB', tipe: 'String (SBY/SMR/MDN/MKS/JKT)', efek: 'Menentukan aturan cabang: input SP manual vs otobon, validasi NoContainer > 9 char, tampil Comodity, tampil Connecting, lock Entryan, auto-volume LCL, kolom grid.' },
+      { key: 'CABANG', tipe: 'String (Nama Kota Cabang)', efek: 'Default Asal Muatan saat entri baru; penentu apakah Lokasi Stuffing & Harga Trucking Pusat wajib diisi (bila AsalMuatan = CABANG).' },
+      { key: 'FPreOrderMuatan', tipe: 'Bit ("0"/"1")', efek: 'Jika "1", tombol Entri langsung di Grid Utama diblokir ("Harap Lakukan Pre Order") dan kontrol DateMasukGudang/DateOutDepo diatur terhadap AWALPREORDERMUATAN.' },
+      { key: 'AWALPREORDERMUATAN', tipe: 'Date (yyyy-MM-dd)', efek: 'Tanggal batas berlakunya Pre-Order; jika TglBukti <= tanggal ini maka DateMasukGudang & DateOutDepo disembunyikan/dikunci.' },
+      { key: 'STOCKOTOBON', tipe: 'Bit ("0"/"1")', efek: 'Jika "1", No SP Empty & Full menggunakan dropdown stok otobon (kecuali Trado Luar di MDN) dan divalidasi wajib isi (kecuali sudah approval Not SP).' },
+      { key: 'WAJIBINVOICEPAJAK', tipe: 'Bit ("0"/"1")', efek: 'Jika "1" dan periode berlaku aktif (GetBerlakuWajibInvoicePajak), checkbox Pajak (chkIsPajak) otomatis dicentang dan dikunci.' },
+      { key: 'PAJAK01102015', tipe: 'Bit ("0"/"1")', efek: 'Jika "1" dan periode aktif (GetBerlakuPajak01102015), CheckReimbursement otomatis dicentang.' },
+      { key: 'ENABLETRUCKJENISMUATAN', tipe: 'Bit ("0"/"1")', efek: 'Jika "1", perubahan Jenis Muatan mengecek SearchEnableTruck untuk mengatur status enable & reset NoPol/Gandengan.' },
+      { key: 'TANGGALORDERAN', tipe: 'Int (1 / 2 / lainnya)', efek: 'Menentukan sumber tanggal default saat clear/entri baru: 1 = GetTglServer, 2 = GetTglOrderanMuatan.' },
+      { key: 'DOORTODOOR', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Door-to-Door; memicu kewajiban Harga Trucking Pusat saat Trado Luar & AsalMuatan = CABANG.' },
+      { key: 'DOORTOPORT', tipe: 'Int (ID Jenis Muatan)', efek: 'ID Jenis Muatan Door-to-Port; memicu kewajiban Harga Trucking Pusat saat Trado Luar & AsalMuatan = CABANG.' },
+      { key: 'JENISMUATANBATALMUAT', tipe: 'Int (ID Jenis Muatan)', efek: 'Pengecualian wajib isi Tempat Sandar & Container Pelayaran.' },
+      { key: 'JENISMUATANJOBBATAL', tipe: 'Int (ID Jenis Muatan)', efek: 'Pengecualian wajib isi Tempat Sandar & Container Pelayaran.' },
+      { key: 'TUJUANKAPALLCL', tipe: 'Int (ID Tujuan Kapal)', efek: 'Pengecualian wajib isi Tempat Sandar & Container Pelayaran.' },
+      { key: 'JOBTUJUANPTD', tipe: 'Int (ID Tujuan Kapal)', efek: 'Jika Tujuan Kapal sama dengan ID ini, field TextTujuanReal aktif dan wajib diisi pada form FCL.' },
+      { key: 'TAMPILJOBASAL', tipe: 'Bit ("0"/"1")', efek: 'Menampilkan atau menyembunyikan field Job Asal (TextjobAsal); jika tersembunyi otomatis diisi txtKode.Text.' },
+      { key: 'AWALNPWPMASTERLAIN', tipe: 'Date', efek: 'Batas tanggal mulai diberlakukannya validasi format NPWP untuk EMKL Lain & EMKL Trado Luar.' },
+      { key: 'TRADOPISAHTARIK', tipe: 'Bit ("0"/"1")', efek: 'Mengatur pemisahan validasi tarik data No Polisi pada form Data Trado.' },
+      { key: 'LAPORANREKAPORDERAN', tipe: 'String / Flag', efek: 'Mengatur format/perilaku laporan pada frmOrderanMuatan_RekapOrderanMuatan.' }
+    ];
+
+    const ACCESS_FLAGS = [
+      { key: 'APPROVALHAPUSBOOKINGAN', desc: 'Tampilkan & jalankan menu Approval Hapus Job (syarat wajib sebelum Hapus)' },
+      { key: 'APPROVALEDITSHIPPER', desc: 'Approval izin edit Shipper pada job yang terkunci (SBY/SMR)' },
+      { key: 'APPROVALINVOICE', desc: 'Approval pembukaan/penerbitan Invoice Utama' },
+      { key: 'APPROVALBIAYADOOR', desc: 'Approval Biaya Door (EOM-05)' },
+      { key: 'APPROVALESTIMASIDOOR', desc: 'Approval Estimasi Door (juga dipakai di Analisa Validasi Status)' },
+      { key: 'APPROVALESTIMASIBIAYADOORPORT', desc: 'Approval Entry Estimasi Biaya Door-to-Port' },
+      { key: 'APPROVALJOBPROFITMINUS', desc: 'Approval Job Profit Minus & Profit Plus Pemutihan' },
+      { key: 'APPROVALJOBMINUS', desc: 'Approval Job Minus pada grid utama' },
+      { key: 'APPROVALTRANSITCABANG', desc: 'Approval Job Transit Cabang' },
+      { key: 'APPROVALSEALSTOKKENONSTOK', desc: 'Approval pengubahan Seal Stok ke Non-Stok' },
+      { key: 'APPROVALUBAHNOMINALKLAIMASURANSI', desc: 'Approval izin ubah Nominal Klaim Asuransi (FAppNominal=0)' },
+      { key: 'APPROVALPENAMBAHANRINCIANINVOICE', desc: 'Approval Penambahan Rincian Invoice' },
+      { key: 'APPROVALPEMBATALANPPH23', desc: 'Approval Pembatalan PPh 23 (cek PPN 10% terlebih dahulu)' },
+      { key: 'APPROVALBEDAJENISTRADO', desc: 'Approval Beda Jenis Trado' },
+      { key: 'APPROVALTRADOLUARMUATAN', desc: 'Approval Job Trado Luar Muatan' },
+      { key: 'APPROVALSTATUSDOORMUATAN', desc: 'Approval Status Door Muatan' },
+      { key: 'APPROVALJOBBATALMUAT', desc: 'Approval Job Batal Muat' },
+      { key: 'APPROVALPERGANTIANMARKETING', desc: 'Approval Pergantian Marketing' },
+      { key: 'APPROVALGANTIKAPAL', desc: 'Approval Ganti Schedule / Kapal' },
+      { key: 'APPROVALTIDAKADABIAYAKANTOR', desc: 'Approval Tidak Ada Biaya Kantor' },
+      { key: 'APPROVALSCHEDULEBANYAK', desc: 'Approval Job Schedule Banyak' },
+      { key: 'UPDATESCHEDULEBANYAK', desc: 'Menu entri/update Schedule Banyak' },
+      { key: 'APPROVALPPN10', desc: 'Approval Job PPN 10%' },
+      { key: 'APPROVALNONREIMBURSEMENT', desc: 'Approval Non-Reimbursement' },
+      { key: 'APPROVALREIMBURSEMENTJOB', desc: 'Approval & UnApproval Reimbursement Job Biaya' },
+      { key: 'APPROVALINVOICENONPAJAK', desc: 'Approval Invoice Non-Pajak' },
+      { key: 'APPROVALJOBDOORAGEN', desc: 'Approval Job Door Agen' },
+      { key: 'APPROVALEDITKETERANGANJOB', desc: 'Approval Edit Keterangan Job' },
+      { key: 'UPDATEDATAORDERANJENISMUATAN', desc: 'Approval Ubah Jenis Muatan' },
+      { key: 'APPROVALFREIGHTCHARGES', desc: 'Approval Freight Charges' },
+      { key: 'APPROVALFREIGHTKAPAL', desc: 'Approval Freight Kapal' },
+      { key: 'APPROVALJOBBANYAKINVOICE', desc: 'Approval Job Banyak Invoice' },
+      { key: 'APPROVALGANTITGLORDERPINDAHJOB', desc: 'Izin ubah Tanggal Order saat melakukan Pindah Job' },
+      { key: 'TRACINGKIRIMEMAIL', desc: 'Menu List Status Tracing Kirim Email' },
+      { key: 'TAS_OM_001_PINDAHJOB', desc: 'Menu Pindah Job' },
+      { key: 'TAS_OM_001_GANTIKAPAL / BYJOB', desc: 'Menu Pindah Kapal (massal per schedule / per job)' },
+      { key: 'TAS_OM_001_UPDATEDATAMUATAN', desc: 'Menu Update Muatan, Keterangan STTB, Kota/Job/Kapal Transit' },
+      { key: 'TAS_OM_001_UPDATEDATAMONITORING', desc: 'Menu Update Data Monitoring (PO/SubDO & Seal Pabrik)' },
+      { key: 'TAS_OM_001_APPASURANSIJOB / CEKCONTAINER / CROSCEKSTTB / REKAP*', desc: 'Menu Asuransi Job, Cek Container, STTB Belum Kembali, dan Rekap Laporan' }
+    ];
+
+    const SP_VALIDATIONS = [
+      { group: 'Simpan & Update Orderan', sp: 'usp_InsTOrderanMuatan / usp_UpdTOrderanMuatan', msgs: [
+        'Over Credit Limit',
+        'Over Credit Term',
+        'Data Shippper Belum Ada Nama Marketing Di Master Shipper',
+        'No Seal Sudah Ada',
+        'Penggunaan Trado Luar tidak Bisa di proses Karena Sudah melebihi Tgl Limit Input',
+        'No Polisi ada Di dalam List Trado Dalam, Harap Cek Data',
+        'Untuk Trado Luar Harga Trucking Harus Ada / Wajib Bukan Stuffing Depo / Wajib Bukan LCL / Wajib Bukan Loss Cargo / Asal Muatan harus Dari Cabang / Wajib Bukan Job Ptd / Ukuran Container Tidak Terdaftar'
+      ]},
+      { group: 'Validasi Sebelum Entri / Ubah / Simpan', sp: 'usp_GetDataTOrderanMuatanValidasiJobNonEstimasi & Validasi Lainnya', msgs: [
+        'Ada Job Belum Estimasi setelah 7 Hari / 3 Hari (beda bulan), Jika Job Ini Batal Harap Di Hapus Dari Orderan',
+        'Tidak Bisa Edit Karna Job Sudah Ada Invoice Utama / Sudah Isi Tgl Door (usp_GetDataTOrderanMuatanByInvoiceUtama)',
+        'proses tidak Bisa DIlanjutkan , Karena ada Status Job Belum Isi, Cek Analisa Validasi STatus',
+        'Untuk Tujuan Yang Ada Cabang tidak Boleh Menggunakan EMkl Lain.',
+        'Proses tidak Bisa Dilanjutkan Kapal Sudah Melebihi Limit (usp_GetValidasiScheduleStok)',
+        'Job Belum Di Approval Oleh Pengurus Trucking / Job Untuk Trado Dalam',
+        'Proses Tidak Bisa Dilanjutkan Karena Harga Pusat Lebih Murah Dari Harga Trucking EMkl Lain',
+        'No Seal Tidak Boleh Double, No Seal Sudah Pernah DIpakai di Job ...',
+        'Proses Tidak Bisa DIlanjutkan Format NPWP Salah (Shipper / EMKL Lain)',
+        'Ada Job Trado Luar Belum Isi Harga Trucking Pusat (usp_GetListLaporanTradoLuarDetailWebsiteValidasi)'
+      ]},
+      { group: 'Hapus Orderan & Bukti LCL', sp: 'usp_DelTOrderanMuatan & usp_GetDataTOrderanMuatanByValidasiHapus', msgs: [
+        'Data Telah ada Estimasi. Penghapusan data tidak dapat dilakukan',
+        'Data Sudah ada di omset Gantung / ENtry Biaya / Estimasi Marketing',
+        'Data Telah Tutup Buku Sampai Tanggal ...',
+        'Tidak Bisa Hapus Karena Ada Invoice / ada Laporan asuransi',
+        'Bukti Diatas Sudah proses Kirim Kecabang, Data Tidak Bisa DI revisi (usp_DelTOrderanMuatanBuktiLcl)'
+      ]},
+      { group: 'Pindah Job, Kapal, Tujuan & Marketing', sp: 'usp_UpdTOrderanMuatanPindahJob / Schedule / TujuanPengganti', msgs: [
+        'Invoice Sudah ada Tidak bisa Revisi Lagi',
+        'Job ... Tidak Boleh Tujuan Kapal sama dengan Cabang',
+        'Proses tidak Bisa Dilanjutkan, Karena Schedule Sudah ada Bl / Ada Job Yang Sudah Door',
+        'Tidak Bisa Pindah Tujuan Kapal, karena tgl job masih di bulan berjalan / Job Belum Approval Pusat',
+        'Proses Tidak Bisa DIlanjutkan Karena Belum ada Estimasi (Marketing Pengganti)'
+      ]},
+      { group: 'Operasional & Gandengan', sp: 'usp_InsTOrderanTarikGandengan / BatalTarik / StatusJob', msgs: [
+        'Proses Tidak Bisa dilanjutkan, karena sudah Email / sudah Pernah Proses pembatalan / Belum Proses Tarik Gandengan',
+        'Proses Tidak Bisa dilanjutkan, Karena Job Merupakan Trado Luar / Tidak ada pilih Gandengan',
+        'Status Tgl Tiba Dan Sandar Untuk Job Tersebut belum DIisi, Proses Tidak Bisa Dilanjutkan',
+        'User yang bisa edit bukti ... ini adalah : ... (Kota Transit)'
+      ]},
+      { group: 'Approval & Keuangan', sp: 'usp_UpdTOrderanMuatanJobPpn10 / ApprovalProfit / Reimbursement', msgs: [
+        'PPn tidak bisa diubah karena ppn sudha di kunci Pusat / Nominal Ppn Tidak 10 Persen',
+        'Job Sudah Ada pembuatan Invoice, Tidak Bisa Di Un Approval (Profit Minus / Plus Pemutihan / Reimbursement)',
+        'Nominal Lebih Besar dari Estimasi (Job Banyak Invoice)',
+        'Job Sudah ada invoice Utama / Sudah Di Approval di Job Banyak Invoice'
+      ]},
+      { group: 'Laporan (Batas Rentang Waktu)', sp: '20+ SP List & Rekap Orderan', msgs: [
+        'Hanya boleh tarik data untuk jarak waktu 1 bulan',
+        'Belum ada shipper yang dipilih (Laporan Multi Shipper)',
+        'Bulan Dari Harus Lebih Kecil dari bulan sampai (Job Belum Invoice)'
+      ]}
+    ];
+
+    // State & Persistence
+    const STORAGE_KEY = 'eom_porting_checked_v1';
+    let checkedMap = {};
+    try { checkedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+
+    function saveChecked() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap)); } catch {}
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = RULES.length;
+      const done = RULES.filter(r => checkedMap[r.id]).length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-done').textContent = Math.round((done / total) * 100) + '%';
+    }
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function setTab(name) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === name;
+        b.className = 'tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ' +
+          (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]');
+      });
+      tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+    }
+    tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    setTab('blueprint');
+
+    // Tab 1: Flow Steps
+    let activeFlow = FLOW_STEPS[0].id;
+    function renderFlow() {
+      const wrap = document.getElementById('flow-steps');
+      wrap.innerHTML = FLOW_STEPS.map(s => {
+        const active = s.id === activeFlow;
+        return `<button data-flow="${s.id}" class="text-left p-3 rounded-lg border transition-colors ${active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--card-border)] hover:border-[var(--border)]'}">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold ${active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${s.badge}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-semibold">${s.step}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${s.desc}</div>
+        </button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { activeFlow = btn.dataset.flow; renderFlow(); }));
+
+      const cur = FLOW_STEPS.find(s => s.id === activeFlow);
+      document.getElementById('flow-detail').innerHTML = `
+        <div class="font-semibold text-sm">${cur.step}</div>
+        <ul class="list-disc pl-5 space-y-1 text-xs">${cur.points.map(p => `<li>${p}</li>`).join('')}</ul>
+        <div class="pt-2 mt-2 border-t border-[var(--border)] text-xs">
+          <span class="font-semibold text-[var(--primary)]">Rekomendasi Porting Web:</span>
+          <span class="text-[var(--muted-foreground)]">${cur.webNote}</span>
+        </div>`;
+    }
+    renderFlow();
+
+    // Tab 1: Cascade Explorer
+    let activeCascade = Object.keys(CASCADES)[0];
+    function renderCascade() {
+      const btns = document.getElementById('cascade-buttons');
+      btns.innerHTML = Object.keys(CASCADES).map(k => {
+        const active = k === activeCascade;
+        return `<button data-cas="${k}" class="px-2.5 py-1 text-xs rounded-md border transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--content)] border-[var(--card-border)] text-[var(--foreground)]'}">${k}</button>`;
+      }).join('');
+      btns.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeCascade = b.dataset.cas; renderCascade(); }));
+      const c = CASCADES[activeCascade];
+      document.getElementById('cascade-detail').innerHTML = `
+        <div class="font-mono text-xs text-[var(--primary)]">${c.trigger}</div>
+        <ul class="list-disc pl-5 space-y-1 text-xs">${c.effects.map(e => `<li>${e}</li>`).join('')}</ul>`;
+    }
+    renderCascade();
+
+    // Tab 2: Rules Filter & List
+    const modSel = document.getElementById('filter-modul');
+    const katSel = document.getElementById('filter-kategori');
+    const cabSel = document.getElementById('filter-cabang');
+    const searchInput = document.getElementById('rule-search');
+
+    [...new Set(RULES.map(r => r.modul))].forEach(m => modSel.insertAdjacentHTML('beforeend', `<option value="${m}">${m}</option>`));
+    [...new Set(RULES.map(r => r.kategori))].forEach(k => katSel.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+
+    function badgeClass(kat) {
+      if (kat.includes('Akses') || kat.includes('Approval')) return 'border-[var(--primary)] text-[var(--primary)]';
+      if (kat.includes('Bug')) return 'border-[var(--error)] text-[var(--error)]';
+      if (kat.includes('Server')) return 'border-[var(--warning)] text-[var(--warning)]';
+      if (kat.includes('Cabang') || kat.includes('Parameter')) return 'border-[var(--accent)] text-[var(--accent)]';
+      return 'border-[var(--border)] text-[var(--muted-foreground)]';
+    }
+
+    function renderRules() {
+      const q = searchInput.value.trim().toLowerCase();
+      const fm = modSel.value;
+      const fk = katSel.value;
+      const fc = cabSel.value;
+      const filtered = RULES.filter(r => {
+        if (fm && r.modul !== fm) return false;
+        if (fk && r.kategori !== fk) return false;
+        if (fc && !r.cabang.includes(fc) && r.cabang !== 'Semua') return false;
+        if (q) {
+          const hay = `${r.id} ${r.modul} ${r.pemicu} ${r.kategori} ${r.aturan} ${r.pesan} ${r.terkait} ${r.sumber} ${r.porting}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('rule-count-label').textContent = `Menampilkan ${filtered.length} dari ${RULES.length} aturan`;
+      const list = document.getElementById('rules-list');
+      list.innerHTML = filtered.map(r => {
+        const isDone = !!checkedMap[r.id];
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-2 ${isDone ? 'opacity-75' : ''}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="checkbox" data-id="${r.id}" class="rule-chk w-4 h-4 accent-[var(--primary)] cursor-pointer" ${isDone ? 'checked' : ''} />
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">${r.id}</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">${r.modul} • ${r.pemicu}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs px-2 py-0.5 rounded border ${badgeClass(r.kategori)}">${r.kategori}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">Cabang: ${r.cabang}</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed">${r.aturan}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div><span class="text-[var(--muted-foreground)]">Pesan Asli:</span> <span class="font-medium">${r.pesan}</span></div>
+            <div><span class="text-[var(--muted-foreground)]">Terkait:</span> <code class="text-[var(--code-foreground)]">${r.terkait}</code></div>
+            <div><span class="text-[var(--muted-foreground)]">Sumber VB:</span> <code class="text-[var(--code-foreground)]">${r.sumber}</code></div>
+            <div><span class="text-[var(--primary)] font-medium">Porting Web:</span> <span>${r.porting}</span></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.rule-chk').forEach(chk => {
+        chk.addEventListener('change', e => {
+          checkedMap[e.target.dataset.id] = e.target.checked;
+          saveChecked();
+          renderRules();
+        });
+      });
+    }
+
+    [modSel, katSel, cabSel].forEach(el => el.addEventListener('change', renderRules));
+    searchInput.addEventListener('input', renderRules);
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ rules: RULES, params: PARAMS, accessFlags: ACCESS_FLAGS, spValidations: SP_VALIDATIONS }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'orderan-muatan-rules-blueprint.json';
+      a.click();
+    });
+    renderRules();
+    updateStats();
+
+    // Tab 3: Params Table
+    document.getElementById('params-table').innerHTML = `
+      <table class="w-full text-xs border-collapse">
+        <thead><tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+          <th class="py-2 pr-3">Nama Parameter</th><th class="py-2 px-3">Tipe</th><th class="py-2 pl-3">Efek di Aplikasi</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[var(--card-border)]">
+          ${PARAMS.map(p => `<tr>
+            <td class="py-2 pr-3 font-mono font-semibold text-[var(--primary)] whitespace-nowrap">${p.key}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-[var(--muted-foreground)]">${p.tipe}</td>
+            <td class="py-2 pl-3">${p.efek}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    // Tab 4: Access List
+    const accSearch = document.getElementById('access-search');
+    function renderAccess() {
+      const q = accSearch.value.trim().toLowerCase();
+      const items = ACCESS_FLAGS.filter(a => !q || a.key.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+      document.getElementById('access-list').innerHTML = items.map(a => `
+        <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <div class="font-mono font-semibold text-[var(--primary)] break-all">${a.key}</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">${a.desc}</div>
+        </div>`).join('');
+    }
+    accSearch.addEventListener('input', renderAccess);
+    renderAccess();
+
+    // Tab 5: SP List
+    const spSearch = document.getElementById('sp-search');
+    function renderSP() {
+      const q = spSearch.value.trim().toLowerCase();
+      const items = SP_VALIDATIONS.filter(g => !q || g.group.toLowerCase().includes(q) || g.sp.toLowerCase().includes(q) || g.msgs.some(m => m.toLowerCase().includes(q)));
+      document.getElementById('sp-list').innerHTML = items.map(g => `
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-semibold">${g.group}</span>
+            <code class="text-xs text-[var(--primary)]">${g.sp}</code>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-xs">
+            ${g.msgs.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+        </div>`).join('');
+    }
+    spSearch.addEventListener('input', renderSP);
+    renderSP();
+  </script>
+</body>
+</html>

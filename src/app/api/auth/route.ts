@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import {
   ACCESS_COOKIE_NAME,
-  SESSION_MAX_AGE_SECONDS,
-  createSessionCookieValue,
+  createSessionCookie,
   isTokenProtectionEnabled,
-  isValidToken,
+  validateToken,
 } from "@/lib/auth";
 
 export async function POST(request: Request) {
@@ -23,21 +22,34 @@ export async function POST(request: Request) {
   }
 
   const token = typeof body.token === "string" ? body.token : "";
-  if (!isValidToken(token)) {
+  const result = validateToken(token);
+
+  if (result.status === "expired") {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Token akses sudah kedaluwarsa (expired). Hubungi admin untuk token baru.",
+      },
+      { status: 401 }
+    );
+  }
+
+  if (result.status !== "valid") {
     return NextResponse.json(
       { ok: false, error: "Token akses tidak valid. Periksa kembali kode Anda." },
       { status: 401 }
     );
   }
 
-  const sessionValue = await createSessionCookieValue();
+  const session = await createSessionCookie(result.entry);
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(ACCESS_COOKIE_NAME, sessionValue, {
+  response.cookies.set(ACCESS_COOKIE_NAME, session.value, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge: session.maxAge,
   });
 
   return response;
