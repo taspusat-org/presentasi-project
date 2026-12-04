@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe Master-Detail — Hutang Usaha (hutangheader)</title>
+  <style>
+    :root { --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --soft:#f8fafc; --primary:#0f766e; --accent:#2563eb; --danger:#dc2626; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:'Segoe UI',system-ui,sans-serif; font-size:13.5px; line-height:1.45; }
+    code, .mono { font-family:Consolas,'Cascadia Mono',monospace; }
+    .wrap { max-width:1260px; margin:0 auto; padding:18px 16px 36px; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+    .hdr { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:14px; }
+    .pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+    .pill { font:600 11.5px Consolas,monospace; padding:2px 9px; border-radius:99px; background:#e2e8f0; color:#334155; }
+    .pill.teal { background:#ccfbf1; color:#0f766e; }
+    .pill.blue { background:#dbeafe; color:#1d4ed8; }
+    .pill.amber { background:#fef3c7; color:#b45309; }
+    h1 { font-size:20px; margin:0 0 4px; color:#0f2a3d; }
+    .sub { margin:0; font-size:12.5px; color:var(--muted); }
+    .kpis { display:grid; grid-template-columns:repeat(4,minmax(84px,1fr)); gap:8px; }
+    .kpi { background:var(--soft); border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; text-align:center; }
+    .kpi b { display:block; font-size:18px; color:var(--primary); }
+    .kpi span { font-size:11px; color:var(--muted); }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0; }
+    .tab { border:1px solid var(--line); background:var(--soft); color:#334155; font:600 12.5px 'Segoe UI',sans-serif; padding:7px 14px; border-radius:7px; cursor:pointer; }
+    .tab:hover { border-color:var(--primary); color:var(--primary); }
+    .tab.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .panel { display:none; flex-direction:column; gap:14px; }
+    .panel.on { display:flex; }
+
+    .wf-win { border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#fff; box-shadow:0 8px 22px rgba(15,23,42,.07); }
+    .wf-appbar { background:#fff; border-bottom:1px solid #e2e8f0; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; font-size:11px; }
+    .wf-app-l { display:flex; align-items:center; gap:10px; font-weight:700; color:#0f172a; }
+    .wf-app-r { display:flex; align-items:center; gap:10px; color:#64748b; font-size:10.5px; }
+    .wf-crumb { padding:6px 14px; font:700 10.5px 'Segoe UI',sans-serif; color:#2563eb; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; }
+    .wf-crumb span { color:#64748b; font-weight:600; }
+    .wf-searchbar { background:#e8eff8; border-bottom:1px solid #cbd5e1; padding:8px 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .wf-search-l { display:flex; align-items:center; gap:8px; font:700 11px 'Segoe UI',sans-serif; color:#1e293b; }
+    .wf-search-l input { width:175px; height:28px; border:1px solid #cbd5e1; border-radius:3px; background:#fff; padding:0 8px; font-size:11px; }
+    .wf-search-r { display:flex; align-items:center; gap:6px; }
+    .wf-search-r select { height:28px; border:1px solid #cbd5e1; border-radius:3px; background:#fff; padding:0 8px; font-size:11px; font-weight:600; color:#334155; }
+    .wf-gear { width:28px; height:28px; border:1px solid #cbd5e1; border-radius:3px; background:#fff; cursor:pointer; font-size:13px; }
+    .grid-wrap { overflow-x:auto; }
+    table.wf-grid { width:100%; border-collapse:collapse; font-size:11px; }
+    table.wf-grid thead tr.hdr-row th { background:#f1f5f9; color:#1e293b; font:700 10.5px 'Segoe UI',sans-serif; text-transform:uppercase; padding:7px 8px; border-bottom:1px solid #cbd5e1; border-right:1px solid #e2e8f0; text-align:left; white-space:nowrap; }
+    table.wf-grid thead tr.flt-row th { background:#f8fafc; padding:4px 5px; border-bottom:1.5px solid #cbd5e1; border-right:1px solid #e2e8f0; }
+    table.wf-grid thead tr.flt-row input:not([type="checkbox"]), table.wf-grid thead tr.flt-row select { width:100%; min-width:68px; height:24px; border:1px solid #cbd5e1; border-radius:3px; background:#fff; padding:0 6px; font-size:10.5px; }
+    table.wf-grid input[type="checkbox"] { width:14px; height:14px; margin:0; vertical-align:middle; }
+    table.wf-grid td { padding:6px 8px; border-bottom:1px solid #e2e8f0; border-right:1px solid #f1f5f9; white-space:nowrap; }
+    table.wf-grid tbody tr { cursor:pointer; }
+    table.wf-grid tbody tr:hover td { background:#f8fafc; }
+    table.wf-grid tbody tr.sel td { background:#fde68a; }
+    .clr-flt { border:0; background:#ef4444; color:#fff; width:20px; height:20px; border-radius:3px; font:700 11px/1 sans-serif; cursor:pointer; }
+    .badge { display:inline-block; padding:2px 7px; border-radius:3px; font:700 10px 'Segoe UI',sans-serif; color:#fff; min-width:22px; text-align:center; }
+    .wf-bottombar { padding:8px 12px; background:#e8eff8; border-top:1px solid #cbd5e1; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    .wf-actions { display:flex; flex-wrap:wrap; gap:5px; }
+    .gbtn { height:28px; padding:0 11px; border:0; border-radius:3px; font:700 10.5px 'Segoe UI',sans-serif; color:#fff; cursor:pointer; display:inline-flex; align-items:center; gap:4px; text-transform:uppercase; }
+    .gbtn.add { background:#2563eb; }
+    .gbtn.edit { background:#eab308; color:#0f172a; }
+    .gbtn.del { background:#dc2626; }
+    .gbtn.view { background:#f97316; }
+    .gbtn.prt { background:#06b6d4; }
+    .gbtn:disabled { opacity:.45; cursor:not-allowed; }
+    .wf-view-cnt { font:700 10.5px 'Segoe UI',sans-serif; color:#334155; }
+    .wbtn { font:600 12px 'Segoe UI',sans-serif; padding:6px 11px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; cursor:pointer; }
+
+    /* Panel Detail Master-Detail (sinkron baris header terpilih) */
+    .md-split-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 14px; background:#0f2a3d; color:#e2e8f0; border-top:2px solid #0f766e; font-size:11.5px; }
+    .md-split-bar b { color:#5eead4; font-family:Consolas,monospace; }
+    .dt-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:8px 12px 0; background:#f1f5f9; border-bottom:1px solid #cbd5e1; }
+    .dt-tab { border:1px solid transparent; border-bottom:0; background:transparent; color:#475569; font:700 11px 'Segoe UI',sans-serif; padding:6px 12px; border-radius:6px 6px 0 0; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .dt-tab:hover { color:#0f766e; }
+    .dt-tab.on { background:#fff; border-color:#cbd5e1; color:#0f766e; position:relative; top:1px; }
+    .dt-cnt { background:#e2e8f0; color:#334155; font:700 10px Consolas,monospace; padding:1px 6px; border-radius:99px; }
+    .dt-tab.on .dt-cnt { background:#ccfbf1; color:#0f766e; }
+
+    /* Modal Form Master-Detail */
+    .modal-shell { border:1px solid #cbd5e1; border-radius:6px; background:#fff; overflow:hidden; box-shadow:0 10px 26px rgba(15,23,42,.08); }
+    .modal-hdr { background:#e0ecff; color:#0f172a; padding:7px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; }
+    .modal-hdr h2 { margin:0; font-size:12px; font-weight:700; text-transform:uppercase; }
+    .modal-x { background:#ef4444; color:#fff; border:0; border-radius:3px; width:20px; height:20px; font:700 12px/1 sans-serif; cursor:pointer; }
+    .modal-body { padding:14px 16px 12px; display:flex; flex-direction:column; gap:12px; }
+    .sec-lbl { font:700 11px 'Segoe UI',sans-serif; text-transform:uppercase; letter-spacing:.05em; color:#0f766e; border-bottom:1px solid #e2e8f0; padding-bottom:4px; display:flex; justify-content:space-between; align-items:center; }
+    .form-rows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; }
+    @media (max-width:900px) { .form-rows { grid-template-columns:1fr; } }
+    .frow { display:grid; grid-template-columns:165px 1fr; align-items:start; gap:8px; }
+    @media (max-width:640px) { .frow, .kpis { grid-template-columns:1fr; gap:4px; } }
+    .frow-lbl { font:700 10px/30px 'Segoe UI',sans-serif; color:#1e293b; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .req { color:var(--danger); margin-left:2px; }
+    .frow-ctrl { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .ctrl-box { display:flex; align-items:stretch; border:1px solid #cbd5e1; border-radius:4px; background:#fff; overflow:hidden; height:30px; }
+    .ctrl-box:focus-within { border-color:#3b82f6; box-shadow:0 0 0 1px #3b82f6; }
+    .ctrl-box.focus-cream input { background:#fefce8; }
+    .ctrl-box input, .ctrl-box select { flex:1; min-width:0; border:0; outline:0; padding:0 9px; font-size:12px; background:transparent; color:var(--ink); appearance:none; -webkit-appearance:none; }
+    .ctrl-box.err-in { border-color:var(--danger); background:#fef2f2; }
+    .err-msg { font-size:11px; color:var(--danger); font-weight:600; display:none; }
+    .err-msg.on { display:block; }
+    .lk-clr { border:0; background:transparent; color:#dc2626; font:700 13px/1 sans-serif; width:24px; cursor:pointer; }
+    .lk-chev { border:0; border-left:1px solid #cbd5e1; background:#e0ecff; color:#1e40af; font:700 12px/1 sans-serif; width:26px; cursor:pointer; }
+
+    /* Inline Detail Editor di dalam Modal */
+    .md-editor-box { border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#fff; }
+    .md-editor-bar { background:#f8fafc; padding:6px 10px; border-bottom:1px solid #e2e8f0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    table.md-edit-tbl { width:100%; border-collapse:collapse; font-size:11px; }
+    table.md-edit-tbl th { background:#f1f5f9; padding:6px 7px; font:700 10px 'Segoe UI',sans-serif; text-transform:uppercase; color:#334155; border-bottom:1px solid #cbd5e1; border-right:1px solid #e2e8f0; text-align:left; white-space:nowrap; }
+    table.md-edit-tbl td { padding:4px 5px; border-bottom:1px solid #e2e8f0; border-right:1px solid #f1f5f9; }
+    table.md-edit-tbl input { width:100%; min-width:85px; height:26px; border:1px solid #cbd5e1; border-radius:3px; padding:0 6px; font-size:11px; }
+    table.md-edit-tbl input:focus { outline:none; border-color:#2563eb; background:#fefce8; }
+    .btn-add-row { height:26px; padding:0 10px; border:0; border-radius:4px; background:#0f766e; color:#fff; font:700 10.5px 'Segoe UI',sans-serif; cursor:pointer; }
+    .btn-del-row { width:22px; height:22px; border:0; border-radius:3px; background:#fee2e2; color:#dc2626; font:700 11px/1 sans-serif; cursor:pointer; }
+    .btn-del-row:hover { background:#dc2626; color:#fff; }
+
+    .modal-ftr { padding:12px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .ftr-left { display:flex; gap:6px; align-items:center; }
+    .abtn { height:30px; padding:0 12px; border-radius:4px; font:700 11px 'Segoe UI',sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border:1px solid transparent; text-transform:uppercase; }
+    .abtn.save { background:#2563eb; color:#fff; }
+    .abtn.saveadd { background:#16a34a; color:#fff; }
+    .abtn.cancel { background:#fff; border-color:#60a5fa; color:#2563eb; }
+    .sim-banner { padding:8px 12px; border-radius:6px; font-size:12px; font-weight:600; display:none; }
+    .sim-banner.ok { display:block; background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+    .sim-banner.err { display:block; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; }
+    table.spec { width:100%; border-collapse:collapse; font-size:12px; }
+    table.spec th { background:#f1f5f9; padding:8px 10px; border-bottom:1.5px solid #cbd5e1; text-align:left; font-size:11px; text-transform:uppercase; color:#475569; }
+    table.spec td { padding:7px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="hdr">
+        <div>
+          <div class="pills">
+            <span class="pill teal">MASTER-DETAIL · HUTANG &amp; GL</span>
+            <span class="pill mono">Header: hutangheader</span>
+            <span class="pill mono">Detail: hutangdetail</span>
+            <span class="pill blue">Jira: EMKL-28 (In Review)</span>
+          </div>
+          <h1>Wireframe Master-Detail — Hutang Usaha (<code>hutangheader</code>)</h1>
+          <p class="sub">Header Pencatatan Hutang Usaha ke Relasi · Pola Master-Detail: Grid Header di atas terhubung langsung dengan Grid Detail di bawah, serta Modal ADD/EDIT transaksional Header + Baris Detail.</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><b>12</b><span>Kolom Header</span></div>
+          <div class="kpi"><b>1</b><span>Tabel Detail</span></div>
+          <div class="kpi"><b>14</b><span>Kolom Detail</span></div>
+          <div class="kpi"><b>5,005</b><span>Baris Header</span></div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab on" data-t="grid">1. Wireframe Grid Master-Detail (vhutangheader)</button>
+        <button class="tab" data-t="form">2. Modal ADD / EDIT Master-Detail (HUTANG USAHA)</button>
+        <button class="tab" data-t="spec">3. Pemetaan Field Header &amp; Detail (2 Tabel)</button>
+      </nav>
+    </header>
+
+    <section id="p-grid" class="panel on">
+      <div class="wf-win">
+        <div class="wf-appbar">
+          <div class="wf-app-l"><span>☰</span><span>|</span><span>🚢 TAS EMKL SYSTEM</span></div>
+          <div class="wf-app-r"><span>MODE: MASTER-DETAIL</span><span>☀️</span><span>👤</span></div>
+        </div>
+        <div class="wf-crumb">
+          <div>DASHBOARD / HUTANG &amp; GL / <span>HUTANG USAHA</span></div>
+          <span class="mono" style="font-size:10px;">HEADER: hutangheader → 1 DETAIL</span>
+        </div>
+        <div class="wf-searchbar">
+          <div class="wf-search-l"><span>SEARCH HEADER:</span><input id="g-q" type="search" placeholder="TYPE TO SEARCH..." /></div>
+          <div class="wf-search-r"><select><option>ALL ROWS</option><option>50 ROWS</option></select><button type="button" class="wf-gear" title="Pengaturan Kolom">⚙️</button></div>
+        </div>
+        <div class="grid-wrap">
+          <table class="wf-grid">
+            <thead>
+              <tr class="hdr-row"><th>NO.</th><th><input type="checkbox" disabled /></th><th>NOBUKTI ↕</th><th>TGLBUKTI ↕</th><th>TGLJATUHTEMPO ↕</th><th>KETERANGAN ↕</th><th>RELASI ID ↕</th><th>COA ↕</th><th>STATUSFORMAT ↕</th><th>MODIFIED BY ↕</th><th>UPDATED AT ↕</th></tr>
+              <tr class="flt-row"><th style="text-align:center;"><button type="button" class="clr-flt" id="g-clr" title="Reset Filter">✕</button></th><th><input type="checkbox" disabled /></th><th><input class="g-flt" data-col="nobukti" type="text" /></th><th><input class="g-flt" data-col="tglbukti" type="text" /></th><th><input class="g-flt" data-col="tgljatuhtempo" type="text" /></th><th><input class="g-flt" data-col="keterangan" type="text" /></th><th><input class="g-flt" data-col="relasi_id" type="text" /></th><th><input class="g-flt" data-col="coa" type="text" /></th><th><select class="g-flt" data-col="statusformat"><option value="">ALL</option><option value="AKTIF">AKTIF</option><option value="NON AKTIF">NON AKTIF</option><option value="YA">YA</option><option value="TIDAK">TIDAK</option></select></th><th><input type="text" disabled /></th><th><input type="text" disabled /></th></tr>
+            </thead>
+            <tbody id="g-body"></tbody>
+          </table>
+        </div>
+        <div class="wf-bottombar">
+          <div class="wf-actions">
+            <button class="gbtn add" id="btn-add">+ ADD</button>
+            <button class="gbtn edit" id="btn-edit" disabled>✏️ EDIT</button>
+            <button class="gbtn del" id="btn-del" disabled>🗑️ DELETE</button>
+            <button class="gbtn view" id="btn-view" disabled>👁️ VIEW</button>
+            <button class="gbtn prt" id="btn-prt">🖨️ PRINT</button>
+          </div>
+          <span class="wf-view-cnt" id="g-info">VIEW 1 - 3 OF 3</span>
+        </div>
+
+        <!-- PANEL DETAIL SINKRON DENGAN HEADER TERPILIH -->
+        <div class="md-split-bar">
+          <div>🔗 PANEL DETAIL TERHUBUNG — HEADER TERPILIH: <b id="d-parent-key">-</b></div>
+          <span style="font-size:10.5px;color:#94a3b8;">Klik baris header di atas untuk mengganti isi grid detail</span>
+        </div>
+        <div class="dt-tabs" id="d-tabs"></div>
+        <div class="wf-searchbar" style="background:#f8fafc;">
+          <div class="wf-search-l"><span>FILTER DETAIL:</span><input id="d-q" type="search" placeholder="Cari baris detail..." /></div>
+          <span class="wf-view-cnt" id="d-info">0 BARIS DETAIL</span>
+        </div>
+        <div class="grid-wrap">
+          <table class="wf-grid">
+            <thead><tr class="hdr-row" id="d-thead"></tr></thead>
+            <tbody id="d-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="p-form" class="panel">
+      <div class="modal-shell">
+        <div class="modal-hdr">
+          <h2 id="f-title">ADD HUTANG USAHA (MASTER-DETAIL)</h2>
+          <button type="button" class="modal-x" id="btn-x-form" title="Tutup">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="f-banner" class="sim-banner"></div>
+          <div class="sec-lbl"><span>A. Data Header (<code>hutangheader</code>)</span><span style="font-size:10px;color:#64748b;">Field bertanda * wajib diisi</span></div>
+          <div class="form-rows">
+          <div class="frow">
+            <div class="frow-lbl" title="Nomor bukti dokumen transaksi (diterbitkan otomatis sesuai format parameter)">NOBUKTI <span class="req">*</span></div>
+            <div class="frow-ctrl"><div class="ctrl-box focus-cream" id="box-nobukti"><input id="f-nobukti" type="text" title="Nomor bukti dokumen transaksi (diterbitkan otomatis sesuai format parameter)" /></div><div id="e-nobukti" class="err-msg"></div></div>
+          </div>
+          <div class="frow">
+            <div class="frow-lbl" title="Tanggal dokumen / bukti transaksi">TGLBUKTI <span class="req">*</span></div>
+            <div class="frow-ctrl"><div class="ctrl-box" id="box-tglbukti"><input id="f-tglbukti" type="date" /></div><div id="e-tglbukti" class="err-msg"></div></div>
+          </div>
+          <div class="frow">
+            <div class="frow-lbl" title="Tanggal jatuh tempo pembayaran warkat, giro, atau hutang">TGLJATUHTEMPO </div>
+            <div class="frow-ctrl"><div class="ctrl-box" id="box-tgljatuhtempo"><input id="f-tgljatuhtempo" type="date" /></div><div id="e-tgljatuhtempo" class="err-msg"></div></div>
+          </div>
+          <div class="frow">
+            <div class="frow-lbl" title="Keterangan atau catatan uraian">KETERANGAN </div>
+            <div class="frow-ctrl"><div class="ctrl-box" id="box-keterangan"><input id="f-keterangan" type="text" title="Keterangan atau catatan uraian" /></div><div id="e-keterangan" class="err-msg"></div></div>
+          </div>
+          <div class="frow">
+            <div class="frow-lbl" title="Referensi ke tabel induk mitra usaha (tabel relasi)">RELASI ID <span class="req">*</span></div>
+            <div class="frow-ctrl"><div class="ctrl-box" id="box-relasi_id">
+              <input id="f-relasi_id" type="text" placeholder="Lookup relasi…" />
+              <button type="button" class="lk-clr" data-clr="f-relasi_id" title="Kosongkan">⊗</button>
+              <button type="button" class="lk-chev" title="Buka Lookup relasi">⌄</button>
+            </div><div id="e-relasi_id" class="err-msg"></div></div>
+          </div>
+          <div class="frow">
+            <div class="frow-lbl" title="Kode akun COA hutang usaha (referensi akunpusat)">COA </div>
+            <div class="frow-ctrl"><div class="ctrl-box" id="box-coa">
+              <input id="f-coa" type="text" placeholder="Lookup akunpusat…" />
+              <button type="button" class="lk-clr" data-clr="f-coa" title="Kosongkan">⊗</button>
+              <button type="button" class="lk-chev" title="Buka Lookup akunpusat">⌄</button>
+            </div><div id="e-coa" class="err-msg"></div></div>
+          </div>
+          <div class="frow">
+            <div class="frow-lbl" title="Referensi format penomoran bukti di tabel parameter">STATUSFORMAT <span class="req">*</span></div>
+            <div class="frow-ctrl"><div class="ctrl-box" id="box-statusformat">
+              <select id="f-statusformat"><option value=""></option><option value="YA">YA</option><option value="TIDAK">TIDAK</option></select>
+              <button type="button" class="lk-clr" data-clr="f-statusformat" title="Kosongkan">⊗</button>
+              <button type="button" class="lk-chev" title="Lookup parameter">⌄</button>
+            </div><div id="e-statusformat" class="err-msg"></div></div>
+          </div></div>
+
+          <div class="sec-lbl" style="margin-top:6px;">
+            <span>B. Rincian Detail (1 Tabel Turunan)</span>
+            <button type="button" class="btn-add-row" id="btn-add-drow">+ TAMBAH BARIS DETAIL</button>
+          </div>
+          <div class="md-editor-box">
+            <div class="dt-tabs" id="m-dtabs"></div>
+            <div class="grid-wrap">
+              <table class="md-edit-tbl">
+                <thead><tr id="m-dthead"></tr></thead>
+                <tbody id="m-dtbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-ftr">
+          <div class="ftr-left">
+            <button type="button" class="abtn save" id="btn-save-form">💾 SAVE (HEADER + DETAIL)</button>
+            <button type="button" class="abtn saveadd" id="btn-save-add">💾 SAVE &amp; ADD</button>
+            <button type="button" class="abtn cancel" id="btn-cancel-form">✕ CANCEL</button>
+          </div>
+          <button type="button" class="wbtn" id="btn-reset-form">↺ Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="p-spec" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:16px;">Tabel Header: <code>hutangheader</code> — Header Pencatatan Hutang Usaha ke Relasi (12 kolom)</h2>
+        <div class="grid-wrap">
+          <table class="spec">
+            <thead><tr><th>Kolom DB</th><th>Tipe</th><th>Komponen UI</th><th>Relasi FK</th><th>Penjelasan Bahasa Indonesia</th></tr></thead>
+            <tbody><tr><td><code>nobukti</code></td><td>Teks<br><small>text</small></td><td>Text Input (Uppercase)</td><td>—</td><td>Nomor bukti dokumen transaksi (diterbitkan otomatis sesuai format parameter)</td></tr><tr><td><code>tglbukti</code></td><td>Tanggal<br><small>date</small></td><td>Date Picker (DD-MM-YYYY)</td><td>—</td><td>Tanggal dokumen / bukti transaksi</td></tr><tr><td><code>tgljatuhtempo</code></td><td>Tanggal<br><small>date</small></td><td>Date Picker (DD-MM-YYYY)</td><td>—</td><td>Tanggal jatuh tempo pembayaran warkat, giro, atau hutang</td></tr><tr><td><code>keterangan</code></td><td>Teks<br><small>text</small></td><td>Text Input (Uppercase)</td><td>—</td><td>Keterangan atau catatan uraian</td></tr><tr><td><code>relasi_id</code></td><td>Teks<br><small>text</small></td><td>Lookup relasi</td><td><code>→ relasi</code></td><td>Referensi ke tabel induk mitra usaha (tabel relasi)</td></tr><tr><td><code>coa</code></td><td>Teks<br><small>text</small></td><td>Lookup akunpusat</td><td><code>→ akunpusat</code></td><td>Kode akun COA hutang usaha (referensi akunpusat)</td></tr><tr><td><code>statusformat</code></td><td>Teks<br><small>text</small></td><td>Lookup Parameter (ALL / Badge)</td><td><code>→ parameter</code></td><td>Referensi format penomoran bukti di tabel parameter</td></tr><tr><td><code>info</code></td><td>Teks<br><small>text</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Catatan informasi tambahan pada baris data (kolom audit)</td></tr><tr><td><code>modifiedby</code></td><td>Teks<br><small>text</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Username pengguna yang terakhir membuat atau mengubah data</td></tr><tr><td><code>created_at</code></td><td>Waktu<br><small>timestamp</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Waktu pertama kali baris data dibuat (timestamp)</td></tr><tr><td><code>updated_at</code></td><td>Waktu<br><small>timestamp</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Waktu terakhir kali baris data diperbarui (timestamp)</td></tr><tr><td><code>id</code></td><td>Teks<br><small>text</small></td><td>Hidden / Row Key</td><td>—</td><td>ID unik baris data (berformat KodeCabang-UUIDv7)</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:16px;">Tabel Detail: <code>hutangdetail</code> — Rincian Faktur &amp; Nilai Hutang per Baris (14 kolom · 27 baris di DB)</h2>
+        <div class="grid-wrap">
+          <table class="spec">
+            <thead><tr><th>Kolom DB</th><th>Tipe</th><th>Komponen UI</th><th>Relasi FK</th><th>Penjelasan Bahasa Indonesia</th></tr></thead>
+            <tbody><tr><td><code>hutang_id</code></td><td>Teks<br><small>text</small></td><td>Lookup hutangheader</td><td><code>→ hutangheader</code></td><td>Referensi ke header hutang usaha (tabel hutangheader)</td></tr><tr><td><code>nobukti</code></td><td>Teks<br><small>text</small></td><td>Text Input (Uppercase)</td><td>—</td><td>Nomor bukti dokumen transaksi (diterbitkan otomatis sesuai format parameter)</td></tr><tr><td><code>coa</code></td><td>Teks<br><small>text</small></td><td>Lookup akunpusat</td><td><code>→ akunpusat</code></td><td>Kode akun COA lawan beban/biaya pada rincian hutang</td></tr><tr><td><code>keterangan</code></td><td>Teks<br><small>text</small></td><td>Text Input (Uppercase)</td><td>—</td><td>Keterangan atau catatan uraian</td></tr><tr><td><code>nominal</code></td><td>Angka / Nominal<br><small>numeric</small></td><td>Numeric Input</td><td>—</td><td>Nilai nominal uang / tarif dalam Rupiah</td></tr><tr><td><code>dpp</code></td><td>Angka / Nominal<br><small>numeric</small></td><td>Numeric Input</td><td>—</td><td>Nilai Dasar Pengenaan Pajak (DPP) sebelum PPN/PPh</td></tr><tr><td><code>noinvoiceemkl</code></td><td>Teks<br><small>text</small></td><td>Text Input (Uppercase)</td><td>—</td><td>Nomor invoice dari mitra EMKL yang dibayar / dicatat hutangnya</td></tr><tr><td><code>tglinvoiceemkl</code></td><td>Teks<br><small>text</small></td><td>Date Picker (DD-MM-YYYY)</td><td>—</td><td>Tanggal invoice dari mitra EMKL</td></tr><tr><td><code>nofakturpajakemkl</code></td><td>Teks<br><small>text</small></td><td>Text Input (Uppercase)</td><td>—</td><td>Nomor seri faktur pajak dari mitra EMKL</td></tr><tr><td><code>info</code></td><td>Teks<br><small>text</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Catatan informasi tambahan pada baris data (kolom audit)</td></tr><tr><td><code>modifiedby</code></td><td>Teks<br><small>text</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Username pengguna yang terakhir membuat atau mengubah data</td></tr><tr><td><code>created_at</code></td><td>Waktu<br><small>timestamp</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Waktu pertama kali baris data dibuat (timestamp)</td></tr><tr><td><code>updated_at</code></td><td>Waktu<br><small>timestamp</small></td><td>Audit Footer (Read-only)</td><td>—</td><td>Waktu terakhir kali baris data diperbarui (timestamp)</td></tr><tr><td><code>id</code></td><td>Teks<br><small>text</small></td><td>Hidden / Row Key</td><td>—</td><td>ID unik baris data (berformat KodeCabang-UUIDv7)</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:16px;">Endpoint Backend Transaksional (Header + Detail)</h2>
+        <table class="spec">
+          <thead><tr><th>Aksi UI</th><th>HTTP Method &amp; Endpoint</th><th>Catatan Perilaku</th></tr></thead>
+          <tbody>
+            <tr><td>Load Grid Header</td><td><code>GET /hutangheader</code></td><td>Membaca view <code>vhutangheader</code> dengan pagination, sorting, dan filter inline</td></tr>
+            <tr><td>Load Grid Detail</td><td><code>GET /hutangheader/:id/detail</code></td><td>Dipanggil saat baris header dipilih untuk mengisi tab detail (<code>hutangdetail</code>)</td></tr>
+            <tr><td>Tambah Master-Detail</td><td><code>POST /hutangheader</code></td><td>Simpan <code>hutangheader</code> + seluruh baris detail dalam 1 transaksi DB (<code>BEGIN...COMMIT</code>) + <code>logtrail</code></td></tr>
+            <tr><td>Ubah Master-Detail</td><td><code>PATCH /hutangheader/:id</code></td><td>Kunci edit lewat <code>locks</code>, sinkronisasi baris detail (insert/update/delete) dalam 1 transaksi</td></tr>
+            <tr><td>Hapus Master-Detail</td><td><code>DELETE /hutangheader/:id</code></td><td>Validasi relasi turunan lalu hapus detail &amp; header + catat <code>logtrail</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = [{"_idx": 1, "_details": {"hutangdetail": [{"_didx": 1, "hutang_id": "HUTANGHEADER #1", "nobukti": "DOC-HUT-0001/XII/2026", "coa": "1100-1001", "keterangan": "RINCIAN DATA BARIS 1", "nominal": "350.000", "dpp": "350.000", "noinvoiceemkl": "VAL-1", "tglinvoiceemkl": "01-12-2026", "nofakturpajakemkl": "VAL-1"}, {"_didx": 2, "hutang_id": "HUTANGHEADER #2", "nobukti": "DOC-HUT-0001/XII/2026", "coa": "1100-1002", "keterangan": "RINCIAN DATA BARIS 2", "nominal": "700.000", "dpp": "700.000", "noinvoiceemkl": "VAL-2", "tglinvoiceemkl": "02-12-2026", "nofakturpajakemkl": "VAL-2"}]}, "nobukti": "DOC-HUT-0001/XII/2026", "tglbukti": "01-12-2026", "tgljatuhtempo": "01-12-2026", "keterangan": "RINCIAN DATA BARIS 1", "relasi_id": "RELASI #1", "coa": "1100-1001", "statusformat": "YA", "modifiedby": "ADMIN", "created_at": "01-12-2026 08:30:00", "updated_at": "01-12-2026 10:15:00", "_key_val": "DOC-HUT-0001/XII/2026"}, {"_idx": 2, "_details": {"hutangdetail": [{"_didx": 1, "hutang_id": "HUTANGHEADER #4", "nobukti": "DOC-HUT-0002/XII/2026", "coa": "1100-1004", "keterangan": "RINCIAN DATA BARIS 4", "nominal": "1.400.000", "dpp": "1.400.000", "noinvoiceemkl": "VAL-4", "tglinvoiceemkl": "04-12-2026", "nofakturpajakemkl": "VAL-4"}, {"_didx": 2, "hutang_id": "HUTANGHEADER #5", "nobukti": "DOC-HUT-0002/XII/2026", "coa": "1100-1005", "keterangan": "RINCIAN DATA BARIS 5", "nominal": "1.750.000", "dpp": "1.750.000", "noinvoiceemkl": "VAL-5", "tglinvoiceemkl": "05-12-2026", "nofakturpajakemkl": "VAL-5"}, {"_didx": 3, "hutang_id": "HUTANGHEADER #6", "nobukti": "DOC-HUT-0002/XII/2026", "coa": "1100-1006", "keterangan": "RINCIAN DATA BARIS 6", "nominal": "2.100.000", "dpp": "2.100.000", "noinvoiceemkl": "VAL-6", "tglinvoiceemkl": "06-12-2026", "nofakturpajakemkl": "VAL-6"}]}, "nobukti": "DOC-HUT-0002/XII/2026", "tglbukti": "02-12-2026", "tgljatuhtempo": "02-12-2026", "keterangan": "RINCIAN DATA BARIS 2", "relasi_id": "RELASI #2", "coa": "1100-1002", "statusformat": "TIDAK", "modifiedby": "sa", "created_at": "02-12-2026 08:30:00", "updated_at": "02-12-2026 10:15:00", "_key_val": "DOC-HUT-0002/XII/2026"}, {"_idx": 3, "_details": {"hutangdetail": [{"_didx": 1, "hutang_id": "HUTANGHEADER #7", "nobukti": "DOC-HUT-0003/XII/2026", "coa": "1100-1007", "keterangan": "RINCIAN DATA BARIS 7", "nominal": "2.450.000", "dpp": "2.450.000", "noinvoiceemkl": "VAL-7", "tglinvoiceemkl": "07-12-2026", "nofakturpajakemkl": "VAL-7"}, {"_didx": 2, "hutang_id": "HUTANGHEADER #8", "nobukti": "DOC-HUT-0003/XII/2026", "coa": "1100-1008", "keterangan": "RINCIAN DATA BARIS 8", "nominal": "2.800.000", "dpp": "2.800.000", "noinvoiceemkl": "VAL-8", "tglinvoiceemkl": "08-12-2026", "nofakturpajakemkl": "VAL-8"}]}, "nobukti": "DOC-HUT-0003/XII/2026", "tglbukti": "03-12-2026", "tgljatuhtempo": "03-12-2026", "keterangan": "RINCIAN DATA BARIS 3", "relasi_id": "RELASI #3", "coa": "1100-1003", "statusformat": "YA", "modifiedby": "operator", "created_at": "03-12-2026 08:30:00", "updated_at": "03-12-2026 10:15:00", "_key_val": "DOC-HUT-0003/XII/2026"}];
+    const GCOLS = ["nobukti", "tglbukti", "tgljatuhtempo", "keterangan", "relasi_id", "coa", "statusformat"];
+    const FCOLS = ["nobukti", "tglbukti", "tgljatuhtempo", "keterangan", "relasi_id", "coa", "statusformat"];
+    const REQS = [["f-nobukti", "box-nobukti", "e-nobukti", "NOBUKTI wajib diisi"], ["f-tglbukti", "box-tglbukti", "e-tglbukti", "TGLBUKTI wajib diisi"], ["f-relasi_id", "box-relasi_id", "e-relasi_id", "RELASI_ID wajib diisi"], ["f-statusformat", "box-statusformat", "e-statusformat", "STATUSFORMAT wajib diisi"]];
+    const DCFG = [{"table": "hutangdetail", "label": "Rincian Faktur & Nilai Hutang per Baris", "view": "vhutangdetail", "cols": ["hutang_id", "nobukti", "coa", "keterangan", "nominal", "dpp", "noinvoiceemkl", "tglinvoiceemkl"], "colTypes": {"hutang_id": "text", "nobukti": "text", "coa": "text", "keterangan": "text", "nominal": "numeric", "dpp": "numeric", "noinvoiceemkl": "text", "tglinvoiceemkl": "text"}}];
+    let selIdx = 1;
+    let activeDetailTbl = DCFG[0].table;
+    let modalDetailTbl = DCFG[0].table;
+    let modalDetails = {};
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+    }
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.t));
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtCell(c, v) {
+      const s = String(v || '');
+      if (c.startsWith('status') || c === 'isaktif' || c === 'isdefault') {
+        const low = s.toLowerCase();
+        const ok = low === 'aktif' || low === 'ya' || low === 'a' || low === 'y';
+        const txt = low === 'aktif' ? 'A' : low === 'non aktif' ? 'NA' : low === 'ya' ? 'Y' : low === 'tidak' ? 'T' : s;
+        return `<span class="badge" style="background:${ok ? '#009933' : '#fd7e14'}">${esc(txt)}</span>`;
+      }
+      return esc(s);
+    }
+
+    function getSelectedHeader() {
+      return DATA.find(r => r._idx === selIdx) || DATA[0] || null;
+    }
+
+    function renderDetailTabs() {
+      const hdr = getSelectedHeader();
+      document.getElementById('d-parent-key').textContent = hdr ? hdr._key_val : '-';
+      document.getElementById('d-tabs').innerHTML = DCFG.map(d => {
+        const cnt = hdr && hdr._details[d.table] ? hdr._details[d.table].length : 0;
+        const on = d.table === activeDetailTbl ? ' on' : '';
+        return `<button type="button" class="dt-tab${on}" data-dt="${esc(d.table)}">${esc(d.table)} <span class="dt-cnt">${cnt}</span></button>`;
+      }).join('');
+    }
+
+    function renderDetailGrid() {
+      renderDetailTabs();
+      const hdr = getSelectedHeader();
+      const cfg = DCFG.find(d => d.table === activeDetailTbl) || DCFG[0];
+      const q = document.getElementById('d-q').value.trim().toLowerCase();
+      const allRows = (hdr && hdr._details[cfg.table]) ? hdr._details[cfg.table] : [];
+      const rows = allRows.filter(r => !q || cfg.cols.some(c => String(r[c] || '').toLowerCase().includes(q)));
+
+      document.getElementById('d-thead').innerHTML =
+        '<th>NO.</th>' + cfg.cols.map(c => `<th>${esc(c.toUpperCase().replace(/_/g, ' '))}</th>`).join('');
+      document.getElementById('d-body').innerHTML = rows.length
+        ? rows.map((r, i) => `<tr><td>${i + 1}</td>${cfg.cols.map(c => `<td>${fmtCell(c, r[c])}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="${cfg.cols.length + 1}" style="text-align:center;color:#64748b;padding:16px;">Belum ada baris detail pada tabel <code>${esc(cfg.table)}</code>.</td></tr>`;
+      document.getElementById('d-info').textContent = `${rows.length} DARI ${allRows.length} BARIS (${cfg.table.toUpperCase()})`;
+    }
+
+    function renderGrid() {
+      const q = document.getElementById('g-q').value.trim().toLowerCase();
+      const flts = [...document.querySelectorAll('.g-flt')].map(el => [el.dataset.col, el.value.trim().toLowerCase()]);
+      const rows = DATA.filter(r => {
+        for (const [col, val] of flts) {
+          if (val && !String(r[col] || '').toLowerCase().includes(val)) return false;
+        }
+        if (q && !GCOLS.some(c => String(r[c] || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      document.getElementById('g-body').innerHTML = rows.map((r, i) => `
+        <tr data-i="${r._idx}" class="${r._idx === selIdx ? 'sel' : ''}">
+          <td>${i + 1}</td>
+          <td><input type="checkbox" ${r._idx === selIdx ? 'checked' : ''} onclick="event.preventDefault()" /></td>
+          ${GCOLS.map(c => `<td>${fmtCell(c, r[c])}</td>`).join('')}
+          <td>${esc(r.modifiedby)}</td>
+          <td class="mono">${esc(r.updated_at)}</td>
+        </tr>`).join('');
+      document.getElementById('g-info').textContent = rows.length ? `VIEW 1 - ${rows.length} OF ${DATA.length}` : `VIEW 0 OF ${DATA.length}`;
+      const hasSel = rows.some(r => r._idx === selIdx);
+      ['btn-edit', 'btn-del', 'btn-view'].forEach(id => document.getElementById(id).disabled = !hasSel);
+      renderDetailGrid();
+    }
+
+    document.getElementById('g-body').addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-i]');
+      if (!tr) return;
+      selIdx = +tr.dataset.i;
+      renderGrid();
+    });
+    document.getElementById('g-body').addEventListener('dblclick', e => {
+      const tr = e.target.closest('tr[data-i]');
+      if (!tr) return;
+      selIdx = +tr.dataset.i;
+      openForm('EDIT');
+    });
+    document.getElementById('d-tabs').addEventListener('click', e => {
+      const b = e.target.closest('.dt-tab[data-dt]');
+      if (!b) return;
+      activeDetailTbl = b.dataset.dt;
+      renderDetailGrid();
+    });
+    document.getElementById('g-q').addEventListener('input', renderGrid);
+    document.getElementById('d-q').addEventListener('input', renderDetailGrid);
+    document.querySelectorAll('.g-flt').forEach(el => el.addEventListener('input', renderGrid));
+    document.getElementById('g-clr').onclick = () => {
+      document.getElementById('g-q').value = '';
+      document.querySelectorAll('.g-flt').forEach(el => el.value = '');
+      renderGrid();
+    };
+
+    // ---- Modal Form Master-Detail ----
+    function emptyDetailRow(tbl) {
+      const cfg = DCFG.find(d => d.table === tbl) || DCFG[0];
+      const obj = {};
+      cfg.cols.forEach(c => { obj[c] = ''; });
+      return obj;
+    }
+
+    function initModalDetails(sourceDetails) {
+      modalDetails = {};
+      DCFG.forEach(d => {
+        const src = sourceDetails && sourceDetails[d.table] ? sourceDetails[d.table] : [emptyDetailRow(d.table)];
+        modalDetails[d.table] = src.map(r => ({ ...r }));
+      });
+      modalDetailTbl = DCFG[0].table;
+      renderModalDetailEditor();
+    }
+
+    function renderModalDetailEditor() {
+      document.getElementById('m-dtabs').innerHTML = DCFG.map(d => {
+        const cnt = (modalDetails[d.table] || []).length;
+        const on = d.table === modalDetailTbl ? ' on' : '';
+        return `<button type="button" class="dt-tab${on}" data-mdt="${esc(d.table)}">${esc(d.table)} <span class="dt-cnt">${cnt}</span></button>`;
+      }).join('');
+      const cfg = DCFG.find(d => d.table === modalDetailTbl) || DCFG[0];
+      const rows = modalDetails[cfg.table] || [];
+      document.getElementById('m-dthead').innerHTML =
+        '<th>#</th>' + cfg.cols.map(c => `<th>${esc(c.toUpperCase().replace(/_/g, ' '))}</th>`).join('') + '<th>AKSI</th>';
+      document.getElementById('m-dtbody').innerHTML = rows.map((r, ri) => `
+        <tr>
+          <td style="text-align:center;font-weight:700;">${ri + 1}</td>
+          ${cfg.cols.map(c => `<td><input type="text" data-ri="${ri}" data-dc="${esc(c)}" value="${esc(r[c] || '')}" placeholder="${esc(c)}" /></td>`).join('')}
+          <td style="text-align:center;"><button type="button" class="btn-del-row" data-del-ri="${ri}" title="Hapus baris">✕</button></td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('m-dtabs').addEventListener('click', e => {
+      const b = e.target.closest('.dt-tab[data-mdt]');
+      if (!b) return;
+      modalDetailTbl = b.dataset.mdt;
+      renderModalDetailEditor();
+    });
+    document.getElementById('btn-add-drow').onclick = () => {
+      modalDetails[modalDetailTbl] = modalDetails[modalDetailTbl] || [];
+      modalDetails[modalDetailTbl].push(emptyDetailRow(modalDetailTbl));
+      renderModalDetailEditor();
+    };
+    document.getElementById('m-dtbody').addEventListener('input', e => {
+      const inp = e.target.closest('input[data-ri]');
+      if (!inp) return;
+      const ri = +inp.dataset.ri;
+      modalDetails[modalDetailTbl][ri][inp.dataset.dc] = inp.value;
+    });
+    document.getElementById('m-dtbody').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-del-ri]');
+      if (!btn) return;
+      const ri = +btn.dataset.delRi;
+      if (modalDetails[modalDetailTbl].length > 1) {
+        modalDetails[modalDetailTbl].splice(ri, 1);
+        renderModalDetailEditor();
+      }
+    });
+
+    function clearErrors() {
+      document.querySelectorAll('.err-msg').forEach(el => { el.textContent = ''; el.classList.remove('on'); });
+      document.querySelectorAll('.ctrl-box').forEach(el => el.classList.remove('err-in'));
+      const b = document.getElementById('f-banner');
+      b.className = 'sim-banner';
+      b.textContent = '';
+    }
+
+    function openForm(mode) {
+      clearErrors();
+      document.getElementById('f-title').textContent = `${mode} HUTANG USAHA (MASTER-DETAIL)`;
+      const rec = mode === 'ADD' ? null : getSelectedHeader();
+      FCOLS.forEach(c => {
+        const el = document.getElementById('f-' + c);
+        if (!el) return;
+        el.value = rec ? (rec[c] || '') : '';
+        el.disabled = mode === 'VIEW';
+      });
+      initModalDetails(rec ? rec._details : null);
+      switchTab('form');
+    }
+
+    function saveForm(keepOpen) {
+      clearErrors();
+      let ok = true;
+      for (const [fid, bid, eid, msg] of REQS) {
+        const el = document.getElementById(fid);
+        if (el && !el.value.trim()) {
+          ok = false;
+          document.getElementById(bid)?.classList.add('err-in');
+          const em = document.getElementById(eid);
+          if (em) { em.textContent = msg; em.classList.add('on'); }
+        }
+      }
+      const banner = document.getElementById('f-banner');
+      if (!ok) {
+        banner.className = 'sim-banner err';
+        banner.textContent = '⚠️ Lengkapi field wajib (*) pada Header sebelum menyimpan transaksi Master-Detail.';
+        return;
+      }
+      const newRec = {
+        _idx: DATA.length + 1,
+        _details: JSON.parse(JSON.stringify(modalDetails)),
+        modifiedby: 'ADMIN',
+        created_at: '04-12-2026 16:00:00',
+        updated_at: '04-12-2026 16:00:00',
+      };
+      FCOLS.forEach(c => {
+        const el = document.getElementById('f-' + c);
+        newRec[c] = el ? el.value.trim() : '';
+      });
+      newRec._key_val = newRec[FCOLS[0]] || `#${newRec._idx}`;
+      DATA.unshift(newRec);
+      selIdx = newRec._idx;
+      renderGrid();
+      banner.className = 'sim-banner ok';
+      banner.textContent = `✅ Simulasi simpan berhasil: Header "${newRec._key_val}" beserta baris detail ditambahkan ke grid.`;
+      if (keepOpen) {
+        FCOLS.forEach(c => { const el = document.getElementById('f-' + c); if (el) el.value = ''; });
+        initModalDetails(null);
+      }
+    }
+
+    document.getElementById('btn-add').onclick = () => openForm('ADD');
+    document.getElementById('btn-edit').onclick = () => openForm('EDIT');
+    document.getElementById('btn-view').onclick = () => openForm('VIEW');
+    document.getElementById('btn-del').onclick = () => {
+      const idx = DATA.findIndex(r => r._idx === selIdx);
+      if (idx >= 0 && confirm('Simulasi hapus Header beserta seluruh baris Detail?')) {
+        DATA.splice(idx, 1);
+        selIdx = DATA[0] ? DATA[0]._idx : 0;
+        renderGrid();
+      }
+    };
+    document.getElementById('btn-prt').onclick = () => window.print();
+    document.getElementById('btn-save-form').onclick = () => saveForm(false);
+    document.getElementById('btn-save-add').onclick = () => saveForm(true);
+    document.getElementById('btn-cancel-form').onclick = () => switchTab('grid');
+    document.getElementById('btn-x-form').onclick = () => switchTab('grid');
+    document.getElementById('btn-reset-form').onclick = () => openForm('ADD');
+    document.querySelectorAll('.lk-clr').forEach(b => b.onclick = () => {
+      const el = document.getElementById(b.dataset.clr);
+      if (el) el.value = '';
+    });
+
+    initModalDetails(DATA[0] ? DATA[0]._details : null);
+    renderGrid();
+  </script>
+</body>
+</html>
