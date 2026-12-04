@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -13,6 +14,7 @@ import {
   LayoutGrid,
   Link2,
   List,
+  Lock,
   Moon,
   Presentation,
   Search,
@@ -25,15 +27,32 @@ import { LiveThumb } from "./LiveThumb";
 
 interface GalleryClientProps {
   presentations: PresentationMeta[];
+  authEnabled?: boolean;
 }
 
-export function GalleryClient({ presentations }: GalleryClientProps) {
+export function GalleryClient({
+  presentations,
+  authEnabled = false,
+}: GalleryClientProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeFormat, setActiveFormat] = useState<string>("Semua");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [isDark, setIsDark] = useState(true);
+  const [locking, setLocking] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const handleLock = async () => {
+    if (locking) return;
+    setLocking(true);
+    try {
+      await fetch("/api/auth", { method: "DELETE" });
+    } finally {
+      router.replace("/akses");
+      router.refresh();
+    }
+  };
 
   // Sync theme class with <html>
   useEffect(() => {
@@ -175,6 +194,19 @@ export function GalleryClient({ presentations }: GalleryClientProps) {
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+
+            {authEnabled && (
+              <button
+                type="button"
+                onClick={handleLock}
+                disabled={locking}
+                title="Kunci sesi & keluar"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-600 transition hover:border-rose-300 hover:text-rose-600 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-rose-500/40 dark:hover:text-rose-400"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Kunci</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
