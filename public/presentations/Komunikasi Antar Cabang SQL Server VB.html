@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Interaktif: Komunikasi Antar Cabang (SQL Server + VB)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.red { background: var(--red-soft); color: var(--red); }
+
+    h1 { font-size: 1.9rem; margin: 4px 0 10px; line-height: 1.25; }
+    h2 { font-size: 1.3rem; margin: 0 0 12px; }
+    h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+    p { margin: 0 0 12px; }
+    .lead { color: var(--text-muted); margin-bottom: 24px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    .rec-box {
+      background: var(--bg-code);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 12px;
+    }
+
+    .rec-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 4px 0 8px;
+    }
+
+    .diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #080d1a;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 18px 14px;
+      margin: 14px 0;
+    }
+
+    .node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 135px;
+    }
+
+    .node strong { display: block; font-size: 0.88rem; color: var(--text); }
+    .node span { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .node.highlight { border-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+    .node.tunnel { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+
+    .arrow {
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+
+    .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout.danger { border-left-color: var(--red); background: var(--red-soft); }
+    .callout.ok { border-left-color: var(--green); background: var(--green-soft); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .code-wrap {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.76rem;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #f8fafc;
+    }
+
+    code.inline {
+      background: rgba(148, 163, 184, 0.16);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+      color: #bae6fd;
+    }
+
+    ul { margin: 6px 0 12px; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0 0; }
+    .checklist label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; font-size: 0.9rem; }
+    .checklist input { margin-top: 4px; accent-color: var(--green); width: 16px; height: 16px; }
+    .checklist input:checked + span { text-decoration: line-through; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <span class="badge">Arsitektur Multi-Cabang · SQL Server + VB</span>
+  <h1>Komunikasi Antar Cabang yang Efektif &amp; Efisien</h1>
+  <p class="lead">
+    Panduan interaktif untuk memilih metode komunikasi terbaik saat setiap cabang memiliki server <strong>SQL Server</strong> dan aplikasi <strong>VB (VB6 / VB.NET)</strong> masing-masing.
+  </p>
+
+  <!-- WIZARD / SIMULATOR -->
+  <section class="card">
+    <h2>1. Penentu Arsitektur (Sesuaikan Kondisi Cabang Anda)</h2>
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="q-edition">Edisi SQL Server</label>
+        <select id="q-edition">
+          <option value="hq-std">Pusat Standard/Enterprise, Cabang Express</option>
+          <option value="all-std">Semua Cabang &amp; Pusat Standard/Enterprise</option>
+          <option value="all-exp">Semua Pakai SQL Server Express (Gratis)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="q-net">Kondisi Internet Cabang</label>
+        <select id="q-net">
+          <option value="stable">Stabil (Fiber / Dedicated)</option>
+          <option value="unstable">Sering Putus-Nyambung / Lambat</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="q-sync">Sifat Sinkronisasi Data</label>
+        <select id="q-sync">
+          <option value="oneway">Cabang kirim transaksi ke Pusat / Master dari Pusat</option>
+          <option value="twoway-conflict">Pusat &amp; Cabang sama-sama ubah data yang sama</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="q-code">Kesiapan Ubah Kode Program VB</label>
+        <select id="q-code">
+          <option value="no-code">Tidak ingin ubah alur kode VB (cepat jalan)</option>
+          <option value="can-code">Siap tambah modul / API / Sync Service</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rec-box" id="rec-output"></div>
+  </section>
+
+  <!-- PERBANDINGAN -->
+  <section class="card">
+    <h2>2. Perbandingan Metode Komunikasi</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Metode</th>
+          <th>Keamanan</th>
+          <th>Efisiensi Bandwidth</th>
+          <th>Tahan Internet Mati</th>
+          <th>Lisensi SQL Express</th>
+          <th>Kesimpulan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>VPN Site-to-Site + SQL Server Replication</strong></td>
+          <td>Tinggi (terenkripsi di tunnel VPN)</td>
+          <td>Cukup efisien (kirim delta transaksi)</td>
+          <td>Baik (antre di Log Reader / Merge)</td>
+          <td>Express hanya bisa jadi <em>Subscriber</em></td>
+          <td><span class="badge green">Efektif tanpa ubah kode VB</span></td>
+        </tr>
+        <tr>
+          <td><strong>REST API (JSON HTTPS) + Tabel Antrean (Outbox)</strong></td>
+          <td>Sangat tinggi (port 443 + Token/API Key)</td>
+          <td>Sangat efisien (JSON terkompresi)</td>
+          <td>Sangat baik (tersimpan di tabel antrean lokal)</td>
+          <td>Bebas (jalan di Express semua cabang)</td>
+          <td><span class="badge">Paling efisien &amp; modern</span></td>
+        </tr>
+        <tr>
+          <td><strong>VB / Linked Server Konek Langsung ke Cabang Lain</strong></td>
+          <td>Berisiko jika tanpa VPN</td>
+          <td>Boros &amp; sensitif <em>latency</em></td>
+          <td>Buruk (VB langsung <em>hang / timeout</em>)</td>
+          <td>Jalan, tapi tidak stabil</td>
+          <td><span class="badge red">Hindari untuk transaksi harian</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn" style="margin-top:14px;">
+      <strong>Prinsip Utama:</strong> Aplikasi VB di cabang harus selalu membaca &amp; menulis ke <strong>SQL Server lokal cabang</strong> terlebih dahulu agar kasir/operasional tidak pernah macet saat internet lambat atau putus. Sinkronisasi antar cabang selalu berjalan di belakang layar (<em>asynchronous</em>).
+    </div>
+  </section>
+
+  <!-- IMPLEMENTASI KODE & CHECKLIST -->
+  <section class="card">
+    <h2>3. Contoh Implementasi Siap Pakai</h2>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-outbox" type="button">A. Tabel Antrean SQL (Outbox)</button>
+      <button class="tab-btn" data-tab="tab-vbnet" type="button">B. Kirim JSON dari VB.NET</button>
+      <button class="tab-btn" data-tab="tab-vb6" type="button">C. Kirim JSON dari VB6</button>
+      <button class="tab-btn" data-tab="tab-repl" type="button">D. Checklist VPN + Replication</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-outbox">
+      <p>Buat tabel antrean di SQL Server cabang. Setiap ada transaksi baru dari VB, simpan juga ringkasan/JSON-nya ke tabel ini untuk dikirim oleh modul sinkronisasi:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>T-SQL · Tabel SyncOutbox</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>CREATE TABLE dbo.SyncOutbox (
+    OutboxId    BIGINT IDENTITY(1,1) PRIMARY KEY,
+    CabangKode  VARCHAR(20)   NOT NULL,
+    TipeEvent   VARCHAR(50)   NOT NULL, -- misal: 'PENJUALAN_BARU'
+    PayloadJson NVARCHAR(MAX) NOT NULL,
+    IsSynced    BIT           NOT NULL DEFAULT 0,
+    RetryCount  INT           NOT NULL DEFAULT 0,
+    CreatedAt   DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
+    SyncedAt    DATETIME2     NULL
+);
+
+CREATE INDEX IX_SyncOutbox_Pending
+ON dbo.SyncOutbox (IsSynced, CreatedAt)
+WHERE IsSynced = 0;</code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-vbnet">
+      <p>Contoh worker di VB.NET (bisa dijalankan via Timer / BackgroundService) untuk mengirim antrean ke REST API Pusat:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>VB.NET · Kirim Payload JSON via HttpClient</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>Imports System.Net.Http
+Imports System.Text
+
+Public Async Function KirimSyncAsync(endpointUrl As String, apiKey As String, jsonBody As String) As Task(Of Boolean)
+    Using client As New HttpClient()
+        client.Timeout = TimeSpan.FromSeconds(15)
+        client.DefaultRequestHeaders.Add("X-Api-Key", apiKey)
+
+        Dim content As New StringContent(jsonBody, Encoding.UTF8, "application/json")
+        Dim response = Await client.PostAsync(endpointUrl, content)
+        Return response.IsSuccessStatusCode
+    End Using
+End Function</code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-vb6">
+      <p>Contoh fungsi di VB6 menggunakan <code class="inline">MSXML2.XMLHTTP</code> untuk mengirim data ke API Pusat:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>VB6 · Kirim Payload JSON</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>Public Function KirimSyncVB6(ByVal endpointUrl As String, ByVal apiKey As String, ByVal jsonBody As String) As Boolean
+    On Error GoTo ErrHandler
+    Dim http As Object
+    Set http = CreateObject("MSXML2.ServerXMLHTTP.6.0")
+
+    http.setTimeouts 5000, 5000, 10000, 15000
+    http.Open "POST", endpointUrl, False
+    http.setRequestHeader "Content-Type", "application/json"
+    http.setRequestHeader "X-Api-Key", apiKey
+    http.Send jsonBody
+
+    KirimSyncVB6 = (http.Status &gt;= 200 And http.Status &lt; 300)
+    Exit Function
+ErrHandler:
+    KirimSyncVB6 = False
+End Function</code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-repl">
+      <p>Jika Anda memilih <strong>VPN Site-to-Site + SQL Server Replication</strong>, pastikan langkah dasar berikut terpenuhi:</p>
+      <ul class="checklist">
+        <li><label><input type="checkbox" /><span>VPN Site-to-Site antar router cabang dan pusat aktif dan ping antar IP privat stabil.</span></label></li>
+        <li><label><input type="checkbox" /><span>Port TCP <code class="inline">1433</code> hanya dibuka di jaringan VPN internal, tidak terekspos ke internet publik.</span></label></li>
+        <li><label><input type="checkbox" /><span>Server Publisher/Distributor menggunakan SQL Server Standard/Enterprise (Express hanya sebagai Subscriber).</span></label></li>
+        <li><label><input type="checkbox" /><span><em>Transaction retention</em> di Distributor diatur cukup panjang (default 72 jam) untuk antisipasi internet cabang mati.</span></label></li>
+        <li><label><input type="checkbox" /><span>Aplikasi VB di cabang tetap mengarah ke <code class="inline">localhost</code> / IP SQL Server lokal cabang.</span></label></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  const qEdition = document.getElementById('q-edition');
+  const qNet = document.getElementById('q-net');
+  const qSync = document.getElementById('q-sync');
+  const qCode = document.getElementById('q-code');
+  const recOut = document.getElementById('rec-output');
+
+  function evaluate() {
+    const edition = qEdition.value;
+    const net = qNet.value;
+    const sync = qSync.value;
+    const code = qCode.value;
+
+    let title = '';
+    let network = '';
+    let reason = [];
+    let warn = '';
+    let nodes = [];
+
+    if (edition === 'all-exp' || (code === 'can-code' && net === 'unstable')) {
+      title = 'REST API (HTTPS JSON) + Tabel Antrean Lokal (Outbox)';
+      network = 'HTTPS Publik (TLS) atau di atas VPN Site-to-Site';
+      reason = [
+        'Bisa berjalan di <strong>SQL Server Express</strong> di semua cabang tanpa biaya lisensi Standard.',
+        'Sangat hemat bandwidth karena hanya mengirim JSON terkompresi.',
+        'Transaksi VB tetap cepat karena disimpan ke SQL lokal + tabel <code class="inline">SyncOutbox</code>; saat internet mati, antrean otomatis dikirim ulang ketika koneksi pulih.'
+      ];
+      if (edition === 'all-exp' && code === 'no-code') {
+        warn = 'Perhatian: SQL Server Express tidak bisa menjadi Publisher/Distributor untuk Replication. Anda tetap perlu modul sinkronisasi (API/Service) atau upgrade SQL Server Pusat ke edisi Standard.';
+      }
+      nodes = [
+        { t: 'Program VB Cabang', s: 'Input transaksi lokal', c: '' },
+        { t: 'SQL Server Cabang', s: 'Simpan + SyncOutbox', c: 'highlight' },
+        { t: 'Sync Service / API', s: 'JSON over HTTPS', c: 'tunnel' },
+        { t: 'SQL Server Pusat', s: 'Terima & konsolidasi', c: 'highlight' }
+      ];
+    } else if (sync === 'twoway-conflict' || net === 'unstable') {
+      title = 'VPN Site-to-Site + SQL Server Merge Replication';
+      network = 'VPN Site-to-Site (IPSec / WireGuard / MikroTik)';
+      reason = [
+        'Tidak perlu mengubah alur kode VB (aplikasi cukup konek ke SQL Server lokal cabang).',
+        '<strong>Merge Replication</strong> dirancang untuk koneksi yang putus-nyambung dan mendukung perubahan data dua arah dengan <em>conflict resolution</em>.',
+        'Server Pusat bertindak sebagai Publisher/Distributor (Standard/Enterprise), sedangkan cabang cukup Subscriber (bisa Express).'
+      ];
+      nodes = [
+        { t: 'Program VB Cabang', s: 'Konek ke SQL Lokal', c: '' },
+        { t: 'SQL Cabang (Subscriber)', s: 'Simpan perubahan lokal', c: 'highlight' },
+        { t: 'VPN Site-to-Site', s: 'Tunnel terenkripsi', c: 'tunnel' },
+        { t: 'SQL Pusat (Publisher)', s: 'Merge Agent sinkronisasi', c: 'highlight' }
+      ];
+    } else {
+      title = 'VPN Site-to-Site + SQL Server Transactional Replication';
+      network = 'VPN Site-to-Site (IPSec / WireGuard / MikroTik)';
+      reason = [
+        'Tidak perlu mengubah kode VB — transaksi tetap cepat ke SQL Server lokal.',
+        '<strong>Transactional Replication</strong> sangat efisien karena hanya mengirim perubahan log transaksi (<em>delta</em>) secara <em>near real-time</em>.',
+        'Cocok untuk distribusi master data dari Pusat ke Cabang, atau konsolidasi data Cabang ke Pusat saat koneksi stabil.'
+      ];
+      nodes = [
+        { t: 'Program VB Cabang', s: 'Konek ke SQL Lokal', c: '' },
+        { t: 'SQL Cabang', s: 'Log Reader / Subscriber', c: 'highlight' },
+        { t: 'VPN Site-to-Site', s: 'Tunnel terenkripsi', c: 'tunnel' },
+        { t: 'SQL Pusat', s: 'Distributor / Publisher', c: 'highlight' }
+      ];
+    }
+
+    const diagramHtml = nodes.map((n, i) =>
+      `<div class="node ${n.c}"><strong>${n.t}</strong><span>${n.s}</span></div>` +
+      (i < nodes.length - 1 ? '<div class="arrow">→</div>' : '')
+    ).join('');
+
+    recOut.innerHTML = `
+      <span class="badge green">Rekomendasi Terbaik</span>
+      <div class="rec-title">${title}</div>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;">
+        <strong>Lapisan Jaringan:</strong> ${network}
+      </p>
+      <div class="diagram">${diagramHtml}</div>
+      <ul style="margin-top:10px;">
+        ${reason.map(r => `<li>${r}</li>`).join('')}
+      </ul>
+      ${warn ? `<div class="callout warn">${warn}</div>` : ''}
+    `;
+  }
+
+  [qEdition, qNet, qSync, qCode].forEach(el => el.addEventListener('change', evaluate));
+  evaluate();
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const code = btn.closest('.code-wrap').querySelector('pre').innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch (_) {}
+    });
+  });
+</script>
+</body>
+</html>
